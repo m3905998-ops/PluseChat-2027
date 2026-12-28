@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>PluseChat 2027 BETA</title>
+  <title>PluseChat 2027</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -26,9 +26,6 @@
     .pill {
       font-size: 12px; padding: 4px 8px; border-radius: 999px;
       background: rgba(255,255,255,.08); border: 1px solid var(--border);
-    }
-    .pill.beta {
-      background: rgba(168,85,247,.22); border-color: rgba(168,85,247,.55); color: #f3e8ff;
     }
     .tabs {
       display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto;
@@ -86,7 +83,6 @@
   <header>
     <div class="brand">
       <span>❄️ PluseChat 2027</span>
-      <span class="pill beta">BETA</span>
       <span id="cloudStatus" class="pill">Локально</span>
     </div>
     <div class="row">
@@ -181,10 +177,7 @@
       <div class="card">
         <div id="profileHeader" class="row"></div>
         <input id="bioInput" placeholder="О себе..." />
-        <div class="row">
-          <button id="saveBioBtn" class="primary">Сохранить профиль</button>
-          <button id="resetBetaBtn" class="danger">Сбросить локальную бету</button>
-        </div>
+        <button id="saveBioBtn" class="primary">Сохранить профиль</button>
         <h4>Мой инвентарь</h4>
         <div id="inventoryGrid" class="grid"></div>
       </div>
@@ -224,7 +217,7 @@
 
   <div id="authModal" class="overlay hidden">
     <div class="modal">
-      <h3>Вход в PluseChat 2027 BETA</h3>
+      <h3>Вход в PluseChat 2027</h3>
       <input id="authUsername" placeholder="@username (например, kid_offical)" />
       <input id="authName" placeholder="Имя" />
       <input id="authAdminCode" placeholder="Код админа (необязательно)" />
@@ -259,7 +252,7 @@
       : null;
 
     const ADMIN_CODE = '201567';
-    const STORAGE_KEY = 'plusechat_2027_beta_v1';
+    const STORAGE_KEY = 'plusechat_2027_state_v1';
 
     const CATALOG = [
       { id: 'bear', title: 'Мишка', emoji: '🧸', price: 100 },
@@ -360,7 +353,7 @@
       return {
         tab: 'chat', activeThread: 'general', threads: ['general', 'winter-2027'],
         messages: {
-          general: [{ id: 'm1', sender: 'system', text: 'Добро пожаловать в PluseChat 2027 BETA!', time: '00:00' }],
+          general: [{ id: 'm1', sender: 'system', text: 'Добро пожаловать в PluseChat 2027!', time: '00:00' }],
           'winter-2027': []
         },
         me: {
@@ -774,11 +767,6 @@
     };
     document.getElementById('saveDmPriceBtn').onclick = () => { state.me.dmPriceStars = Math.max(0, Number(document.getElementById('dmPriceInput').value || 0)); saveBeforeChat(state.activeThread); renderAll(); };
     document.getElementById('saveBioBtn').onclick = () => { state.me.bio = document.getElementById('bioInput').value.trim(); saveBeforeChat(state.activeThread); renderAll(); };
-    document.getElementById('resetBetaBtn').onclick = () => {
-      localStorage.removeItem(STORAGE_KEY);
-      state = createDefaultState();
-      renderAll();
-    };
 
     function getAdminTargetUser() {
       const handle = normHandle(document.getElementById('adminTarget').value); if (!handle) return null;
