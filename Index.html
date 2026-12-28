@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PluseChat 2027 BETA</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1220; --panel: #111b2e; --card: #16233b; --text: #eef4ff;
+      --muted: #93a4c3; --accent: #38bdf8; --accent2: #a855f7;
+      --danger: #ef4444; --border: rgba(255,255,255,.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172746, var(--bg) 60%);
+      color: var(--text); min-height: 100dvh; display: flex; flex-direction: column;
+    }
+    header {
+      position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+      justify-content: space-between; gap: 8px; padding: 12px 14px;
+      background: rgba(11,18,32,.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px; padding: 4px 8px; border-radius: 999px;
+      background: rgba(255,255,255,.08); border: 1px solid var(--border);
+    }
+    .pill.beta {
+      background: rgba(168,85,247,.22); border-color: rgba(168,85,247,.55); color: #f3e8ff;
+    }
+    .tabs {
+      display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto;
+      border-bottom: 1px solid var(--border); background: rgba(17,27,46,.6);
+    }
+    button, input, select {
+      font: inherit; color: var(--text); background: var(--card);
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: 0; color: #fff; }
+    button.danger { background: rgba(239,68,68,.2); border-color: rgba(239,68,68,.5); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .tab-btn.active { background: var(--accent); color: #06101d; border-color: transparent; }
+    main { flex: 1; padding: 12px; max-width: 960px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .gift-emoji {
+      font-size: 34px; text-align: center; padding: 10px; border-radius: 12px;
+      background: rgba(255,255,255,.05); animation: floatGift 3s ease-in-out infinite;
+    }
+    .gift-emoji.black { background: #05070c; border: 1px solid rgba(255,255,255,.22); }
+    .gift-emoji.gold { background: linear-gradient(135deg, rgba(245,158,11,.28), rgba(251,191,36,.12)); border: 1px solid rgba(251,191,36,.45); }
+    .gift-emoji.ice { background: linear-gradient(135deg, rgba(56,189,248,.28), rgba(186,230,253,.12)); border: 1px solid rgba(125,211,252,.45); }
+    @keyframes floatGift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    .chat-box {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; min-height: 320px;
+    }
+    .msgs { flex: 1; display: flex; flex-direction: column; gap: 8px; max-height: 45dvh; overflow-y: auto; }
+    .msg { padding: 8px 11px; border-radius: 12px; background: var(--card); border: 1px solid var(--border); }
+    .msg .meta { font-size: 11px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .hidden { display: none !important; }
+    .badge-prem {
+      display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px;
+      border-radius: 999px; font-size: 11px; background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #fff; font-weight: 700;
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.72);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; max-width: 440px; width: 100%; display: grid; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>❄️ PluseChat 2027</span>
+      <span class="pill beta">BETA</span>
+      <span id="cloudStatus" class="pill">Локально</span>
+    </div>
+    <div class="row">
+      <span id="balancePill" class="pill">0 ⭐ · 0 💎</span>
+      <button id="openAuthBtn">Аккаунт</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="chat">Чаты</button>
+    <button class="tab-btn" data-tab="gifts">Подарки</button>
+    <button class="tab-btn" data-tab="premium">PlusePremium</button>
+    <button class="tab-btn" data-tab="usernames">Юзернеймы</button>
+    <button class="tab-btn" data-tab="numbers">Номера +888</button>
+    <button class="tab-btn" data-tab="showcase">Подарки всех</button>
+    <button class="tab-btn" data-tab="profile">Профиль</button>
+    <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin">Админка</button>
+  </nav>
+
+  <main>
+    <section id="tab-chat" class="chat-box">
+      <div class="row">
+        <select id="threadSelect"></select>
+        <input id="dmTargetInput" placeholder="Кому написать (@username)" style="max-width:210px" />
+        <button id="openDmBtn">Открыть ЛС</button>
+        <button id="syncBtn">Сохранить и загрузить</button>
+      </div>
+      <div id="dmPriceNotice" class="muted"></div>
+      <div id="messagesList" class="msgs"></div>
+      <div class="row">
+        <input id="messageInput" placeholder="Написать сообщение..." style="flex:1" />
+        <button id="sendBtn" class="primary">Отправить</button>
+      </div>
+    </section>
+
+    <section id="tab-gifts" class="hidden">
+      <div class="card" style="margin-bottom:10px">
+        <div class="row">
+          <select id="giftColorSelect">
+            <option value="default">Классика</option>
+            <option value="black">Чёрный</option>
+            <option value="gold">Золото</option>
+            <option value="ice">Лёд</option>
+          </select>
+          <input id="giftRecipientInput" placeholder="Кому подарить (@username, пусто = себе)" style="flex:1" />
+        </div>
+        <div id="adminIdeaBox" class="row hidden">
+          <input id="ideaTitle" placeholder="Название идеи" />
+          <input id="ideaEmoji" placeholder="Эмодзи" style="max-width:80px" />
+          <input id="ideaPrice" type="number" placeholder="Цена ⭐" style="max-width:110px" />
+          <button id="addIdeaBtn" class="primary">+ Идея (Admin)</button>
+        </div>
+      </div>
+      <div id="giftsGrid" class="grid"></div>
+    </section>
+
+    <section id="tab-premium" class="hidden">
+      <div class="card">
+        <h3>PlusePremium — 1000 ⭐</h3>
+        <p class="muted">Даёт бейдж PlusePremium рядом с ником (без галочки) и открывает платное ЛС за звёзды.</p>
+        <div class="row">
+          <button id="buyPremiumBtn" class="primary">Купить себе (1000 ⭐)</button>
+          <input id="giftPremiumTarget" placeholder="@username друга" />
+          <button id="giftPremiumBtn">Подарить Premium (1000 ⭐)</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--border);width:100%" />
+        <div class="row">
+          <label class="muted">Цена сообщения вам (⭐):</label>
+          <input id="dmPriceInput" type="number" min="0" value="0" style="max-width:120px" />
+          <button id="saveDmPriceBtn">Сохранить цену</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-usernames" class="hidden">
+      <div id="usernamesGrid" class="grid"></div>
+    </section>
+
+    <section id="tab-numbers" class="hidden">
+      <div class="card" style="margin-bottom:10px">
+        <strong>Коллекционные номера Telegram (+888)</strong>
+        <div class="muted">Покупка доступна только за Граммы (💎).</div>
+      </div>
+      <div id="numbersGrid" class="grid"></div>
+    </section>
+
+    <section id="tab-showcase" class="hidden">
+      <div id="showcaseList" class="grid"></div>
+    </section>
+
+    <section id="tab-profile" class="hidden">
+      <div class="card">
+        <div id="profileHeader" class="row"></div>
+        <input id="bioInput" placeholder="О себе..." />
+        <div class="row">
+          <button id="saveBioBtn" class="primary">Сохранить профиль</button>
+          <button id="resetBetaBtn" class="danger">Сбросить локальную бету</button>
+        </div>
+        <h4>Мой инвентарь</h4>
+        <div id="inventoryGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-admin" class="hidden">
+      <div class="card">
+        <h3>Админ-панель (@kid_offical)</h3>
+        <div class="row">
+          <input id="adminTarget" placeholder="@username" />
+          <input id="adminStars" type="number" placeholder="Звёзды ⭐" style="max-width:120px" />
+          <input id="adminGrams" type="number" placeholder="Граммы 💎" style="max-width:120px" />
+          <button id="grantCurrencyBtn" class="primary">Выдать</button>
+        </div>
+        <div class="row">
+          <select id="adminGiftSelect"></select>
+          <button id="grantGiftBtn">Выдать подарок бесплатно</button>
+          <button id="toggleBanBtn" class="danger">Бан</button>
+          <button id="toggleMuteBtn">Мут</button>
+          <button id="toggleWatchBtn">Слежка</button>
+          <button id="toggleVerifyBtn">Галочка</button>
+        </div>
+        <div id="adminLog" class="muted"></div>
+
+        <hr style="border:0;border-top:1px solid var(--border);width:100%" />
+        <h4>Логи сообщений по юзеру</h4>
+        <div class="row">
+          <input id="logUserInput" placeholder="@username (например, kid_offical)" style="flex:1;min-width:180px" />
+          <button id="searchLogsBtn" class="primary">Найти логи</button>
+          <button id="clearLogsBtn">Очистить</button>
+        </div>
+        <div id="userLogsSummary" class="muted"></div>
+        <div id="userLogsList" class="msgs" style="margin-top:6px"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="authModal" class="overlay hidden">
+    <div class="modal">
+      <h3>Вход в PluseChat 2027 BETA</h3>
+      <input id="authUsername" placeholder="@username (например, kid_offical)" />
+      <input id="authName" placeholder="Имя" />
+      <input id="authAdminCode" placeholder="Код админа (необязательно)" />
+      <div class="row">
+        <button id="loginBtn" class="primary">Войти</button>
+        <button id="closeAuthBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="userProfileModal" class="overlay hidden">
+    <div class="modal">
+      <div id="userProfileContent"></div>
+      <button id="closeUserProfileBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="burstOverlay" class="overlay hidden">
+    <div class="modal" style="text-align:center">
+      <div style="font-size:44px">👑</div>
+      <h3>Вход администратора</h3>
+      <div class="muted">@kid_offical активирован</div>
+      <button id="closeBurstBtn" class="primary">Отлично</button>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://ТВОЙ_PROJECT_REF.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable__Lckpa4-3YnSheIy0di_Mw_q8XuHLWb';
+    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('ТВОЙ_PROJECT_REF'))
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    const ADMIN_CODE = '201567';
+    const STORAGE_KEY = 'plusechat_2027_beta_v1';
+
+    const CATALOG = [
+      { id: 'bear', title: 'Мишка', emoji: '🧸', price: 100 },
+      { id: 'rose', title: 'Роза', emoji: '🌹', price: 50 },
+      { id: 'diamond', title: 'Алмаз', emoji: '💎', price: 30 },
+      { id: 'champagne', title: 'Шампанское', emoji: '🍾', price: 20 },
+      { id: 'heart', title: 'Сердце', emoji: '❤️', price: 15 },
+      { id: 'ring', title: 'Кольцо', emoji: '💍', price: 20 },
+      { id: 'cake', title: 'Торт', emoji: '🎂', price: 75 },
+      { id: 'rocket', title: 'Ракета', emoji: '🚀', price: 180 },
+      { id: 'trophy', title: 'Кубок', emoji: '🏆', price: 250 },
+      { id: 'hourglass', title: 'Песочные часы', emoji: '⏳', price: 120 },
+      { id: 'potion', title: 'Эликсир', emoji: '🧪', price: 90 },
+      { id: 'box', title: 'Шкатулка', emoji: '🎁', price: 140 },
+      { id: 'snowflake', title: 'Снежинка 2027', emoji: '❄️', price: 25 },
+      { id: 'snowman', title: 'Снеговик', emoji: '⛄', price: 60 },
+      { id: 'tree', title: 'Ёлка', emoji: '🎄', price: 85 },
+      { id: 'santa', title: 'Дед Мороз', emoji: '🎅', price: 110 },
+      { id: 'cookie', title: 'Пряник', emoji: '🍪', price: 35 },
+      { id: 'cocoa', title: 'Какао', emoji: '☕', price: 40 },
+      { id: 'bell', title: 'Колокольчик', emoji: '🔔', price: 65 },
+      { id: 'candy', title: 'Леденец', emoji: '🍬', price: 25 },
+      { id: 'star_gift', title: 'Звезда', emoji: '🌟', price: 95 },
+      { id: 'moon', title: 'Полумесяц', emoji: '🌙', price: 130 },
+      { id: 'comet', title: 'Комета', emoji: '☄️', price: 210 },
+      { id: 'crystal', title: 'Кристалл', emoji: '🔮', price: 160 },
+      { id: 'crown', title: 'Корона', emoji: '👑', price: 500 },
+      { id: 'gem_box', title: 'Сундук', emoji: '🧰', price: 320 },
+      { id: 'camera', title: 'Камера', emoji: '📷', price: 220 },
+      { id: 'vinyl', title: 'Винил', emoji: '💿', price: 170 },
+      { id: 'headphones', title: 'Наушники', emoji: '🎧', price: 240 },
+      { id: 'gamepad', title: 'Геймпад', emoji: '🎮', price: 290 },
+      { id: 'teddy_ice', title: 'Ледяной мишка', emoji: '🐻‍❄️', price: 350 },
+      { id: 'fox', title: 'Лис', emoji: '🦊', price: 270 },
+      { id: 'cat_king', title: 'Кот-босс', emoji: '😼', price: 420 },
+      { id: 'dragon', title: 'Дракон', emoji: '🐉', price: 1500 },
+      { id: 'phoenix', title: 'Феникс', emoji: '🪶', price: 2500 },
+      { id: 'ufo', title: 'НЛО', emoji: '🛸', price: 3500 },
+      { id: 'cap', title: "Kid's Cap", emoji: '🧢', price: 10000 },
+      { id: 'pepe', title: 'Плюш Пепе', emoji: '🐸', price: 50000 }
+    ];
+
+    const RARE_USERNAMES = [
+      { handle: 'durov', price: 2500 }, { handle: 'telegram', price: 2200 },
+      { handle: '2027', price: 1500 }, { handle: 'pepe', price: 1200 },
+      { handle: 'vip', price: 900 }, { handle: 'ton', price: 850 },
+      { handle: 'frost', price: 600 }, { handle: 'star', price: 550 },
+      { handle: 'gift', price: 500 }, { handle: 'neon', price: 400 },
+      { handle: 'king', price: 350 }, { handle: 'plus', price: 250 }
+    ];
+
+    const COLLECTIBLE_NUMBERS = [
+      { number: '+888 0001 0001', priceGrams: 5000, tier: 'Genesis' },
+      { number: '+888 0000 0077', priceGrams: 4200, tier: 'VIP' },
+      { number: '+888 0000 0777', priceGrams: 3800, tier: 'VIP' },
+      { number: '+888 0000 0888', priceGrams: 3500, tier: 'Triple' },
+      { number: '+888 0000 0999', priceGrams: 3200, tier: 'Triple' },
+      { number: '+888 0000 0123', priceGrams: 2600, tier: 'Sequence' },
+      { number: '+888 0000 1000', priceGrams: 2400, tier: 'Round' },
+      { number: '+888 0000 2027', priceGrams: 2200, tier: 'Winter 2027' },
+      { number: '+888 0000 7777', priceGrams: 2900, tier: 'Quad' },
+      { number: '+888 0000 8888', priceGrams: 3100, tier: 'Quad' },
+      { number: '+888 0000 1111', priceGrams: 1900, tier: 'Quad' },
+      { number: '+888 0000 2222', priceGrams: 1750, tier: 'Quad' },
+      { number: '+888 0000 3333', priceGrams: 1700, tier: 'Quad' },
+      { number: '+888 0000 4444', priceGrams: 1650, tier: 'Quad' },
+      { number: '+888 0000 5555', priceGrams: 1650, tier: 'Quad' },
+      { number: '+888 0000 6666', priceGrams: 1700, tier: 'Quad' },
+      { number: '+888 0000 9999', priceGrams: 1850, tier: 'Quad' },
+      { number: '+888 0001 2345', priceGrams: 1500, tier: 'Sequence' },
+      { number: '+888 0005 0505', priceGrams: 1300, tier: 'Pattern' },
+      { number: '+888 0007 0707', priceGrams: 1350, tier: 'Pattern' },
+      { number: '+888 0008 0808', priceGrams: 1400, tier: 'Pattern' },
+      { number: '+888 0009 0909', priceGrams: 1350, tier: 'Pattern' },
+      { number: '+888 0010 0010', priceGrams: 1100, tier: 'Mirror' },
+      { number: '+888 0020 0020', priceGrams: 1050, tier: 'Mirror' },
+      { number: '+888 0077 0077', priceGrams: 1450, tier: 'Mirror' },
+      { number: '+888 0088 0088', priceGrams: 1550, tier: 'Mirror' },
+      { number: '+888 0100 0100', priceGrams: 950,  tier: 'Mirror' },
+      { number: '+888 0202 2020', priceGrams: 900,  tier: 'Pattern' },
+      { number: '+888 0303 3030', priceGrams: 850,  tier: 'Pattern' },
+      { number: '+888 0500 0500', priceGrams: 800,  tier: 'Mirror' },
+      { number: '+888 0700 0700', priceGrams: 820,  tier: 'Mirror' },
+      { number: '+888 0800 0800', priceGrams: 880,  tier: 'Mirror' },
+      { number: '+888 0900 0900', priceGrams: 840,  tier: 'Mirror' },
+      { number: '+888 1010 1010', priceGrams: 780,  tier: 'Pattern' },
+      { number: '+888 1212 1212', priceGrams: 760,  tier: 'Pattern' },
+      { number: '+888 1337 1337', priceGrams: 1250, tier: 'Cult' },
+      { number: '+888 2026 2027', priceGrams: 1150, tier: 'Era' },
+      { number: '+888 3141 5926', priceGrams: 700,  tier: 'Rare' },
+      { number: '+888 7770 0777', priceGrams: 980,  tier: 'Rare' },
+      { number: '+888 8880 0888', priceGrams: 1200, tier: 'Rare' }
+    ];
+
+    function normHandle(u) { return String(u || '').trim().replace(/^@+/, '').toLowerCase(); }
+
+    function createDefaultState() {
+      return {
+        tab: 'chat', activeThread: 'general', threads: ['general', 'winter-2027'],
+        messages: {
+          general: [{ id: 'm1', sender: 'system', text: 'Добро пожаловать в PluseChat 2027 BETA!', time: '00:00' }],
+          'winter-2027': []
+        },
+        me: {
+          username: 'guest', name: 'Гость', bio: '', stars: 0, grams: 0,
+          hasPremium: false, dmPriceStars: 0, verified: false, banned: false,
+          muted: false, watched: false, isAdmin: false,
+          ownedUsernames: [], ownedNumbers: [], activeNumber: '', inventory: []
+        },
+        users: {
+          kid_offical: {
+            username: 'kid_offical', name: 'Kid Official', bio: 'Создатель PluseChat 2027',
+            stars: 0, grams: 0, hasPremium: true, dmPriceStars: 0, verified: true,
+            banned: false, muted: false, watched: false,
+            ownedUsernames: [], ownedNumbers: [], activeNumber: '', inventory: []
+          }
+        },
+        customGifts: []
+      };
+    }
+
+    let state = loadState();
+    let activeChannel = null;
+    const cloudGate = { readyThreadId: null, saving: false };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return { ...createDefaultState(), ...JSON.parse(raw) };
+      } catch { return createDefaultState(); }
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function allGifts() { return [...CATALOG, ...(state.customGifts || [])]; }
+    function makeThreadId(a, b) { return ['dm', normHandle(a), normHandle(b)].sort().join('_'); }
+
+    function setComposerLocked(locked, reason = '') {
+      const input = document.getElementById('messageInput');
+      const btn = document.getElementById('sendBtn');
+      input.disabled = locked;
+      btn.disabled = locked;
+      input.placeholder = locked ? (reason || 'Сначала сохраняем...') : 'Написать сообщение...';
+    }
+    function setCloudBadge(text) { document.getElementById('cloudStatus').textContent = text; }
+
+    async function saveCloudSnapshot() {
+      saveState();
+      const me = state.me;
+      if (!sb || !me?.username || me.username === 'guest') return true;
+      const handle = normHandle(me.username);
+      state.users[handle] = { ...me };
+
+      const { error: pErr } = await sb.from('profiles').upsert({
+        username: handle, display_name: me.name || handle,
+        stars: Number(me.stars || 0), grams: Number(me.grams || 0),
+        has_premium: Boolean(me.hasPremium), dm_price_stars: Number(me.dmPriceStars || 0),
+        verified: Boolean(me.verified), is_banned: Boolean(me.banned), is_muted: Boolean(me.muted),
+        state_json: {
+          bio: me.bio || '', watched: Boolean(me.watched),
+          ownedUsernames: me.ownedUsernames || [],
+          ownedNumbers: me.ownedNumbers || [],
+          activeNumber: me.activeNumber || '',
+          inventory: me.inventory || []
+        },
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'username' });
+      if (pErr) { setCloudBadge('Ошибка RLS'); return false; }
+
+      const { error: sErr } = await sb.from('app_state').upsert({
+        id: 'global_v1',
+        state_json: { users: state.users, customGifts: state.customGifts || [], threads: state.threads || ['general', 'winter-2027'] },
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (sErr) { setCloudBadge('Ошибка app_state'); return false; }
+
+      setCloudBadge('Supabase OK');
+      return true;
+    }
+
+    async function loadCloudState() {
+      if (!sb) return;
+      const { data: globalRow } = await sb.from('app_state').select('state_json').eq('id', 'global_v1').maybeSingle();
+      if (globalRow?.state_json) {
+        const g = globalRow.state_json;
+        state.users = { ...state.users, ...(g.users || {}) };
+        state.customGifts = g.customGifts || state.customGifts || [];
+        state.threads = Array.from(new Set([...(state.threads || []), ...(g.threads || [])]));
+      }
+      const handle = normHandle(state.me?.username);
+      if (handle && handle !== 'guest') {
+        const { data: prof } = await sb.from('profiles').select('*').eq('username', handle).maybeSingle();
+        if (prof) {
+          const extra = prof.state_json || {};
+          state.me = {
+            ...state.me,
+            username: prof.username, name: prof.display_name || prof.username,
+            stars: Number(prof.stars ?? 0), grams: Number(prof.grams ?? 0),
+            hasPremium: Boolean(prof.has_premium), dmPriceStars: Number(prof.dm_price_stars ?? 0),
+            verified: Boolean(prof.verified), banned: Boolean(prof.is_banned), muted: Boolean(prof.is_muted),
+            bio: extra.bio ?? state.me.bio ?? '', watched: Boolean(extra.watched),
+            ownedUsernames: extra.ownedUsernames || [],
+            ownedNumbers: extra.ownedNumbers || [],
+            activeNumber: extra.activeNumber || '',
+            inventory: extra.inventory || []
+          };
+        }
+      }
+      saveState();
+    }
+
+    async function saveBeforeChat(threadId) {
+      cloudGate.saving = true;
+      cloudGate.readyThreadId = null;
+      setComposerLocked(true, 'Сохраняем данные перед чатом...');
+
+      const okCloud = await saveCloudSnapshot();
+      if (sb && !okCloud) {
+        cloudGate.saving = false;
+        setComposerLocked(true, 'Ошибка сохранения (проверь SQL и URL)');
+        return false;
+      }
+
+      if (sb && threadId) {
+        const { data, error: mErr } = await sb
+          .from('messages').select('id, thread_id, sender_username, text, created_at')
+          .eq('thread_id', threadId).order('created_at', { ascending: true }).limit(200);
+        if (mErr) {
+          cloudGate.saving = false;
+          setComposerLocked(true, 'Не удалось загрузить историю');
+          return false;
+        }
+        state.messages[threadId] = (data || []).map(m => ({
+          id: m.id, sender: m.sender_username, text: m.text,
+          time: new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }));
+        saveState();
+      }
+
+      cloudGate.saving = false;
+      cloudGate.readyThreadId = threadId;
+      if (state.me.banned) setComposerLocked(true, 'Аккаунт заблокирован');
+      else if (state.me.muted) setComposerLocked(true, 'Аккаунт в муте');
+      else setComposerLocked(false);
+
+      renderThread();
+      return true;
+    }
+
+    async function subscribeThread(threadId) {
+      if (!sb || !threadId) return;
+      if (activeChannel) { await sb.removeChannel(activeChannel); activeChannel = null; }
+      activeChannel = sb.channel('thread_' + threadId)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `thread_id=eq.${threadId}` }, payload => {
+          const m = payload.new;
+          const list = state.messages[threadId] || (state.messages[threadId] = []);
+          if (list.some(x => x.id === m.id)) return;
+          list.push({ id: m.id, sender: m.sender_username, text: m.text, time: new Date(m.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+          saveState();
+          if (state.activeThread === threadId) renderThread();
+        }).subscribe();
+    }
+
+    async function sendCloudMsg(threadId, text) {
+      const clean = String(text || '').trim();
+      if (!clean || state.me.banned || state.me.muted) return;
+      const ok = await saveBeforeChat(threadId);
+      if (!ok) return;
+
+      if (threadId.startsWith('dm_')) {
+        const parts = threadId.replace(/^dm_/, '').split('_');
+        const otherHandle = parts.find(p => p !== normHandle(state.me.username));
+        const other = state.users[otherHandle];
+        const price = Number(other?.dmPriceStars || 0);
+        if (other && other.hasPremium && price > 0 && normHandle(state.me.username) !== otherHandle) {
+          if (state.me.stars < price) return alert(`Нужно ${price} ⭐, чтобы написать @${otherHandle}`);
+          state.me.stars -= price;
+          other.stars = Number(other.stars || 0) + price;
+          await saveBeforeChat(threadId);
+        }
+      }
+
+      if (sb) {
+        const { error } = await sb.from('messages').insert({ thread_id: threadId, sender_username: normHandle(state.me.username), text: clean });
+        if (error) return alert('Ошибка отправки: ' + error.message);
+      } else {
+        const list = state.messages[threadId] || (state.messages[threadId] = []);
+        list.push({ id: String(Date.now()), sender: normHandle(state.me.username), text: clean, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+        saveState(); renderThread();
+      }
+    }
+
+    function badgeHtml(user) {
+      const v = user.verified ? ' ✔️' : '';
+      const p = user.hasPremium ? ' <span class="badge-prem">PlusePremium</span>' : '';
+      return `${v}${p}`;
+    }
+
+    function colorClass(c) {
+      return ['black', 'gold', 'ice'].includes(c) ? c : '';
+    }
+
+    function renderAll() {
+      const me = state.me;
+      document.getElementById('balancePill').textContent = `${me.stars} ⭐ · ${me.grams} 💎`;
+      document.getElementById('adminTabBtn').classList.toggle('hidden', !me.isAdmin);
+      document.getElementById('adminIdeaBox').classList.toggle('hidden', !me.isAdmin);
+      document.getElementById('dmPriceInput').value = me.dmPriceStars || 0;
+
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+      document.querySelectorAll('main > section').forEach(s => s.classList.toggle('hidden', s.id !== 'tab-' + state.tab));
+
+      const sel = document.getElementById('threadSelect');
+      const allThreads = Array.from(new Set([...state.threads, ...Object.keys(state.messages)]));
+      sel.innerHTML = allThreads.map(t => `<option value="${t}" ${t === state.activeThread ? 'selected' : ''}>${t}</option>`).join('');
+
+      renderThread(); renderGifts(); renderUsernames(); renderCollectibleNumbers();
+      renderShowcase(); renderProfile(); renderAdmin();
+    }
+
+    function renderThread() {
+      const t = state.activeThread;
+      const list = state.messages[t] || [];
+      document.getElementById('messagesList').innerHTML = list.map(m =>
+        `<div class="msg"><div class="meta">@${escapeHtml(m.sender)} · ${escapeHtml(m.time)}</div><div>${escapeHtml(m.text)}</div></div>`
+      ).join('') || '<div class="muted">Сообщений пока нет</div>';
+
+      const notice = document.getElementById('dmPriceNotice');
+      if (t.startsWith('dm_')) {
+        const otherHandle = t.replace(/^dm_/, '').split('_').find(p => p !== normHandle(state.me.username));
+        const other = state.users[otherHandle];
+        notice.textContent = (other?.hasPremium && other.dmPriceStars > 0)
+          ? `PlusePremium: сообщение @${otherHandle} стоит ${other.dmPriceStars} ⭐` : '';
+      } else notice.textContent = '';
+    }
+
+    function renderGifts() {
+      const color = document.getElementById('giftColorSelect').value;
+      document.getElementById('giftsGrid').innerHTML = allGifts().map(g => `
+        <div class="card">
+          <div class="gift-emoji ${colorClass(color)}">${g.emoji}</div>
+          <strong>${escapeHtml(g.title)}</strong>
+          <div class="muted">${g.price} ⭐</div>
+          <button class="primary" onclick="buyGift('${g.id}')">Купить</button>
+        </div>
+      `).join('');
+    }
+
+    function buyGift(giftId) {
+      const g = allGifts().find(x => x.id === giftId);
+      if (!g || state.me.stars < g.price) return alert('Не хватает звёзд');
+      state.me.stars -= g.price;
+      const recipient = normHandle(document.getElementById('giftRecipientInput').value) || normHandle(state.me.username);
+      const color = document.getElementById('giftColorSelect').value;
+      const item = { id: g.id, title: g.title, emoji: g.emoji, color, from: normHandle(state.me.username) };
+      if (recipient === normHandle(state.me.username)) state.me.inventory.push(item);
+      else {
+        state.users[recipient] = state.users[recipient] || { username: recipient, name: recipient, bio: '', stars: 0, grams: 0, hasPremium: false, dmPriceStars: 0, verified: false, banned: false, muted: false, watched: false, ownedUsernames: [], ownedNumbers: [], activeNumber: '', inventory: [] };
+        state.users[recipient].inventory.push(item);
+      }
+      saveBeforeChat(state.activeThread); renderAll();
+    }
+
+    function renderUsernames() {
+      document.getElementById('usernamesGrid').innerHTML = RARE_USERNAMES.map(u => {
+        const owned = (state.me.ownedUsernames || []).includes(u.handle);
+        return `<div class="card"><strong>@${u.handle}</strong><div class="muted">${u.price} ⭐</div>
+          <button ${owned ? 'disabled' : 'class="primary"'} onclick="buyUsername('${u.handle}', ${u.price})">${owned ? 'Куплен' : 'Купить'}</button></div>`;
+      }).join('');
+    }
+
+    function buyUsername(handle, price) {
+      if (state.me.stars < price) return alert('Не хватает звёзд');
+      state.me.stars -= price;
+      state.me.ownedUsernames.push(handle);
+      state.me.username = handle;
+      saveBeforeChat(state.activeThread); renderAll();
+    }
+
+    function renderCollectibleNumbers() {
+      const owned = state.me.ownedNumbers || [];
+      const activeNum = state.me.activeNumber || '';
+      document.getElementById('numbersGrid').innerHTML = COLLECTIBLE_NUMBERS.map(item => {
+        const isOwned = owned.includes(item.number);
+        const isActive = activeNum === item.number;
+        return `<div class="card">
+          <div class="muted">${item.tier}</div>
+          <strong>${item.number}</strong>
+          <div class="muted">${item.priceGrams} 💎</div>
+          ${isOwned
+            ? `<button ${isActive ? 'disabled' : ''} onclick="equipNumber('${item.number}')">${isActive ? 'Активен' : 'Надеть'}</button>`
+            : `<button class="primary" onclick="buyCollectibleNumber('${item.number}', ${item.priceGrams})">Купить за 💎</button>`}
+        </div>`;
+      }).join('');
+    }
+
+    async function buyCollectibleNumber(number, priceGrams) {
+      if (Number(state.me.grams || 0) < priceGrams) return alert(`Нужно ${priceGrams} 💎 (звёздами оплатить нельзя)`);
+      state.me.grams = Number(state.me.grams) - priceGrams;
+      state.me.ownedNumbers = Array.from(new Set([...(state.me.ownedNumbers || []), number]));
+      state.me.activeNumber = number;
+      await saveBeforeChat(state.activeThread); renderAll();
+    }
+
+    async function equipNumber(number) {
+      if (!(state.me.ownedNumbers || []).includes(number)) return;
+      state.me.activeNumber = number;
+      await saveBeforeChat(state.activeThread); renderAll();
+    }
+
+    function renderShowcase() {
+      document.getElementById('showcaseList').innerHTML = Object.values(state.users).map(u => `
+        <div class="card">
+          <strong>@${u.username}${badgeHtml(u)}</strong>
+          <div class="muted">${u.activeNumber || 'Номер не выбран'}</div>
+          <div class="muted">Подарков: ${(u.inventory || []).length}</div>
+          <div class="row">${(u.inventory || []).map(i => `<span title="${i.title}">${i.emoji}</span>`).join(' ') || '—'}</div>
+          <button onclick="openUserProfile('${u.username}')">Профиль</button>
+        </div>
+      `).join('');
+    }
+
+    function openUserProfile(handle) {
+      const u = state.users[normHandle(handle)];
+      if (!u) return;
+      document.getElementById('userProfileContent').innerHTML = `
+        <h3>${escapeHtml(u.name || u.username)} (@${u.username})${badgeHtml(u)}</h3>
+        <div class="muted">${u.activeNumber || 'Без номера +888'}</div>
+        <div class="muted">${escapeHtml(u.bio || 'Без описания')}</div>
+        <div>${u.stars} ⭐ · ${u.grams} 💎</div>
+      `;
+      document.getElementById('userProfileModal').classList.remove('hidden');
+    }
+
+    function renderProfile() {
+      const me = state.me;
+      document.getElementById('profileHeader').innerHTML = `<strong>${escapeHtml(me.name)} (@${me.username})${badgeHtml(me)}</strong><span class="pill">${me.activeNumber || 'Нет номера +888'}</span>`;
+      document.getElementById('bioInput').value = me.bio || '';
+      document.getElementById('inventoryGrid').innerHTML = (me.inventory || []).map(i =>
+        `<div class="card"><div class="gift-emoji ${colorClass(i.color)}">${i.emoji}</div><div>${escapeHtml(i.title)}</div></div>`
+      ).join('') || '<div class="muted">Инвентарь пуст</div>';
+    }
+
+    function renderAdmin() {
+      document.getElementById('adminGiftSelect').innerHTML = allGifts().map(g => `<option value="${g.id}">${g.emoji} ${g.title}</option>`).join('');
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab-btn'); if (!btn) return;
+      state.tab = btn.dataset.tab; saveState(); renderAll();
+    });
+    document.getElementById('openAuthBtn').onclick = () => document.getElementById('authModal').classList.remove('hidden');
+    document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.add('hidden');
+    document.getElementById('closeUserProfileBtn').onclick = () => document.getElementById('userProfileModal').classList.add('hidden');
+    document.getElementById('closeBurstBtn').onclick = () => document.getElementById('burstOverlay').classList.add('hidden');
+
+    document.getElementById('loginBtn').onclick = async () => {
+      const u = normHandle(document.getElementById('authUsername').value) || 'user_' + Math.floor(Math.random() * 999);
+      const name = document.getElementById('authName').value.trim() || u;
+      const code = document.getElementById('authAdminCode').value.trim();
+      const existing = state.users[u];
+      state.me = {
+        username: u, name, bio: existing?.bio || '', stars: existing?.stars ?? 0, grams: existing?.grams ?? 0,
+        hasPremium: existing?.hasPremium ?? (u === 'kid_offical'), dmPriceStars: existing?.dmPriceStars ?? 0,
+        verified: existing?.verified ?? (u === 'kid_offical'), banned: existing?.banned ?? false,
+        muted: existing?.muted ?? false, watched: existing?.watched ?? false,
+        isAdmin: (code === ADMIN_CODE && u === 'kid_offical') || Boolean(existing?.isAdmin && u === 'kid_offical'),
+        ownedUsernames: existing?.ownedUsernames || [], ownedNumbers: existing?.ownedNumbers || [],
+        activeNumber: existing?.activeNumber || '', inventory: existing?.inventory || []
+      };
+      document.getElementById('authModal').classList.add('hidden');
+      if (state.me.isAdmin) document.getElementById('burstOverlay').classList.remove('hidden');
+      await saveBeforeChat(state.activeThread); renderAll();
+    };
+
+    document.getElementById('threadSelect').onchange = async e => {
+      state.activeThread = e.target.value;
+      await saveBeforeChat(state.activeThread); await subscribeThread(state.activeThread); renderAll();
+    };
+    document.getElementById('openDmBtn').onclick = async () => {
+      const target = normHandle(document.getElementById('dmTargetInput').value); if (!target) return;
+      const tid = makeThreadId(state.me.username, target);
+      if (!state.threads.includes(tid)) state.threads.push(tid);
+      state.activeThread = tid;
+      await saveBeforeChat(tid); await subscribeThread(tid); renderAll();
+    };
+    document.getElementById('syncBtn').onclick = async () => { await saveBeforeChat(state.activeThread); await subscribeThread(state.activeThread); };
+    document.getElementById('sendBtn').onclick = async () => {
+      const input = document.getElementById('messageInput'); const text = input.value; input.value = '';
+      await sendCloudMsg(state.activeThread, text);
+    };
+    document.getElementById('giftColorSelect').onchange = renderGifts;
+    document.getElementById('addIdeaBtn').onclick = () => {
+      if (!state.me.isAdmin) return;
+      const title = document.getElementById('ideaTitle').value.trim();
+      const emoji = document.getElementById('ideaEmoji').value.trim() || '✨';
+      const price = Number(document.getElementById('ideaPrice').value || 50);
+      if (!title) return;
+      state.customGifts.push({ id: 'idea_' + Date.now(), title, emoji, price });
+      saveState(); renderGifts(); renderAdmin();
+    };
+    document.getElementById('buyPremiumBtn').onclick = () => {
+      if (state.me.stars < 1000) return alert('Нужно 1000 ⭐');
+      state.me.stars -= 1000; state.me.hasPremium = true; saveBeforeChat(state.activeThread); renderAll();
+    };
+    document.getElementById('giftPremiumBtn').onclick = () => {
+      const target = normHandle(document.getElementById('giftPremiumTarget').value);
+      if (!target || state.me.stars < 1000) return alert('Нужно 1000 ⭐ и @username');
+      state.me.stars -= 1000;
+      state.users[target] = state.users[target] || { username: target, name: target, bio: '', stars: 0, grams: 0, hasPremium: true, dmPriceStars: 0, verified: false, banned: false, muted: false, watched: false, ownedUsernames: [], ownedNumbers: [], activeNumber: '', inventory: [] };
+      state.users[target].hasPremium = true; saveBeforeChat(state.activeThread); renderAll();
+    };
+    document.getElementById('saveDmPriceBtn').onclick = () => { state.me.dmPriceStars = Math.max(0, Number(document.getElementById('dmPriceInput').value || 0)); saveBeforeChat(state.activeThread); renderAll(); };
+    document.getElementById('saveBioBtn').onclick = () => { state.me.bio = document.getElementById('bioInput').value.trim(); saveBeforeChat(state.activeThread); renderAll(); };
+    document.getElementById('resetBetaBtn').onclick = () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      renderAll();
+    };
+
+    function getAdminTargetUser() {
+      const handle = normHandle(document.getElementById('adminTarget').value); if (!handle) return null;
+      state.users[handle] = state.users[handle] || { username: handle, name: handle, bio: '', stars: 0, grams: 0, hasPremium: false, dmPriceStars: 0, verified: false, banned: false, muted: false, watched: false, ownedUsernames: [], ownedNumbers: [], activeNumber: '', inventory: [] };
+      return state.users[handle];
+    }
+    document.getElementById('grantCurrencyBtn').onclick = () => {
+      if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return;
+      const s = Number(document.getElementById('adminStars').value || 0);
+      const g = Number(document.getElementById('adminGrams').value || 0);
+      u.stars = Number(u.stars || 0) + s; u.grams = Number(u.grams || 0) + g;
+      if (u.username === normHandle(state.me.username)) { state.me.stars = u.stars; state.me.grams = u.grams; }
+      saveBeforeChat(state.activeThread); document.getElementById('adminLog').textContent = `Выдано @${u.username}: +${s} ⭐, +${g} 💎`; renderAll();
+    };
+    document.getElementById('grantGiftBtn').onclick = () => {
+      if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return;
+      const g = allGifts().find(x => x.id === document.getElementById('adminGiftSelect').value); if (!g) return;
+      u.inventory.push({ id: g.id, title: g.title, emoji: g.emoji, color: 'default', from: 'admin' });
+      if (u.username === normHandle(state.me.username)) state.me.inventory = u.inventory;
+      saveBeforeChat(state.activeThread); document.getElementById('adminLog').textContent = `Подарок ${g.title} отправлен @${u.username}`; renderAll();
+    };
+    document.getElementById('toggleBanBtn').onclick = () => { if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return; u.banned = !u.banned; document.getElementById('adminLog').textContent = `@${u.username} бан: ${u.banned}`; saveBeforeChat(state.activeThread); };
+    document.getElementById('toggleMuteBtn').onclick = () => { if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return; u.muted = !u.muted; document.getElementById('adminLog').textContent = `@${u.username} мут: ${u.muted}`; saveBeforeChat(state.activeThread); };
+    document.getElementById('toggleWatchBtn').onclick = () => { if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return; u.watched = !u.watched; document.getElementById('adminLog').textContent = `@${u.username} слежка: ${u.watched}`; saveBeforeChat(state.activeThread); };
+    document.getElementById('toggleVerifyBtn').onclick = () => { if (!state.me.isAdmin) return; const u = getAdminTargetUser(); if (!u) return; u.verified = !u.verified; if (u.username === normHandle(state.me.username)) state.me.verified = u.verified; document.getElementById('adminLog').textContent = `@${u.username} галочка: ${u.verified}`; saveBeforeChat(state.activeThread); renderAll(); };
+
+    async function fetchLogsForUser(rawHandle) {
+      const target = normHandle(rawHandle);
+      if (!target) return [];
+      const entries = [];
+
+      for (const [threadId, list] of Object.entries(state.messages || {})) {
+        for (const m of (list || [])) {
+          if (normHandle(m.sender) === target) {
+            entries.push({
+              id: m.id || `${threadId}_${m.time}_${m.text}`,
+              threadId, sender: normHandle(m.sender), text: m.text || '',
+              time: m.time || '', ts: 0, source: 'local'
+            });
+          }
+        }
+      }
+
+      if (sb) {
+        const { data, error } = await sb
+          .from('messages')
+          .select('id, thread_id, sender_username, text, created_at')
+          .eq('sender_username', target)
+          .order('created_at', { ascending: false })
+          .limit(300);
+
+        if (!error && Array.isArray(data)) {
+          for (const m of data) {
+            const ts = m.created_at ? new Date(m.created_at).getTime() : 0;
+            entries.push({
+              id: m.id, threadId: m.thread_id, sender: normHandle(m.sender_username),
+              text: m.text || '',
+              time: m.created_at ? new Date(m.created_at).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '',
+              ts, source: 'cloud'
+            });
+          }
+        }
+      }
+
+      const map = new Map();
+      for (const item of entries) {
+        const key = item.id ? `id:${item.id}` : `txt:${item.threadId}|${item.time}|${item.text}`;
+        const prev = map.get(key);
+        if (!prev || (prev.source === 'local' && item.source === 'cloud')) map.set(key, item);
+      }
+      return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+
+    async function jumpToLogThread(threadId) {
+      if (!threadId) return;
+      if (!state.threads.includes(threadId)) state.threads.push(threadId);
+      state.tab = 'chat';
+      state.activeThread = threadId;
+      await saveBeforeChat(threadId);
+      await subscribeThread(threadId);
+      renderAll();
+    }
+
+    function renderAdminLogs(target, logs) {
+      const summary = document.getElementById('userLogsSummary');
+      const listEl = document.getElementById('userLogsList');
+      if (!summary || !listEl) return;
+
+      if (!target) { summary.textContent = ''; listEl.innerHTML = ''; return; }
+
+      const threads = Array.from(new Set(logs.map(x => x.threadId)));
+      summary.textContent = `Найдено сообщений: ${logs.length} · Чатов/тредов: ${threads.length}${threads.length ? ' (' + threads.join(', ') + ')' : ''}`;
+
+      if (!logs.length) {
+        listEl.innerHTML = `<div class="muted">У @${escapeHtml(target)} пока нет записей в логах.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = logs.map(m => {
+        const chatLabel = m.threadId.startsWith('dm_') ? `ЛС (${m.threadId})` : `Чат: ${m.threadId}`;
+        return `
+          <div class="msg">
+            <div class="meta">
+              <strong>@${escapeHtml(m.sender)}</strong>
+              <span class="pill">${escapeHtml(chatLabel)}</span>
+              <span>${escapeHtml(m.time || '')}</span>
+              <button onclick="jumpToLogThread('${escapeHtml(m.threadId)}')" style="padding:2px 8px;font-size:11px">Открыть чат</button>
+            </div>
+            <div>${escapeHtml(m.text)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchLogsBtn').onclick = async () => {
+      if (!state.me.isAdmin) return;
+      const raw = document.getElementById('logUserInput').value || document.getElementById('adminTarget').value;
+      const target = normHandle(raw);
+      if (!target) return alert('Введи @username');
+      document.getElementById('userLogsSummary').textContent = `Ищем логи @${target}...`;
+      const logs = await fetchLogsForUser(target);
+      renderAdminLogs(target, logs);
+    };
+
+    document.getElementById('clearLogsBtn').onclick = () => {
+      document.getElementById('logUserInput').value = '';
+      renderAdminLogs('', []);
+    };
+
+    window.addEventListener('beforeunload', saveState);
+    window.addEventListener('pagehide', saveState);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveState(); });
+
+    (async () => {
+      await loadCloudState();
+      renderAll();
+      await saveBeforeChat(state.activeThread);
+      await subscribeThread(state.activeThread);
+    })();
+  </script>
+</body>
+</html>
