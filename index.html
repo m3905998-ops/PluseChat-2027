@@ -7,133 +7,141 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1422; --panel: #132135; --card: #1b2e48;
-      --text: #f4f8ff; --muted: #8ea3be; --accent: #3390ec;
+      --bg: #07111f; --panel: #101d31; --card: #172842;
+      --text: #f3f8ff; --muted: #8ea5c4; --accent: #3390ec;
       --border: rgba(255,255,255,.1);
-      --wall: radial-gradient(circle at 50% -10%, #1d3f66 0%, #0b1422 70%);
-    }
-    body[data-theme="ny_gold"] {
-      --bg: #141018; --panel: #1f1826; --card: #2c2238; --accent: #f59e0b;
-      --wall: radial-gradient(circle at 50% -10%, #4b3112 0%, #141018 72%);
-    }
-    body[data-theme="midnight"] {
-      --bg: #070b14; --panel: #0d1526; --card: #16223b; --accent: #6366f1;
-      --wall: radial-gradient(circle at 50% -10%, #1d2d57 0%, #070b14 75%);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--wall); color: var(--text); min-height: 100dvh; padding-bottom: 84px;
+      background: radial-gradient(circle at 50% 0%, #19375c 0%, var(--bg) 72%);
+      color: var(--text); min-height: 100dvh; padding-bottom: 84px; overflow-x: hidden;
     }
+    /* Падающие снежинки в меню */
+    #snowLayer { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+    .flake {
+      position: absolute; top: -20px; color: rgba(224,242,254,.75);
+      animation: snowFall linear infinite; user-select: none;
+    }
+    @keyframes snowFall {
+      to { transform: translateY(110dvh) translateX(28px) rotate(360deg); }
+    }
+
     header {
       position: sticky; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 11px 14px; background: rgba(19,33,53,.92); backdrop-filter: blur(16px);
+      gap: 8px; padding: 11px 14px; background: rgba(16,29,49,.92); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
-    .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
     .tg-check {
-      display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px;
-      border-radius: 50%; background: #3390ec; color: #fff; font-size: 11px; font-weight: 900; vertical-align: middle;
+      display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+      border-radius: 50%; background: #3390ec; color: #fff; font-size: 11px; font-weight: 900;
     }
-    .prem-tag {
-      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; background: linear-gradient(135deg, #3390ec, #a855f7); color: #fff;
-    }
+    .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
     button, input, select {
       font: inherit; color: var(--text); background: var(--card);
       border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
     }
-    button { cursor: pointer; font-weight: 600; transition: transform .12s ease; }
-    button:active { transform: scale(.97); }
-    button.primary { background: linear-gradient(135deg, var(--accent), #6366f1); border: 0; color: #fff; }
-    button.danger { background: rgba(239,68,68,.22); border-color: rgba(239,68,68,.55); }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: linear-gradient(135deg, #3390ec, #4f86f7); border: 0; color: #fff; }
     .hidden { display: none !important; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .muted { color: var(--muted); font-size: 13px; }
-    main { max-width: 980px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
+    main { position: relative; z-index: 10; max-width: 980px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
 
-    /* Карточки валют как на скриншоте */
-    .wallet-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .money-card {
-      position: relative; border-radius: 22px; padding: 18px; min-height: 158px; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: space-between;
-      border: 1px solid rgba(255,255,255,.22); box-shadow: 0 14px 30px rgba(0,0,0,.35);
+    .card, .box {
+      background: rgba(16,29,49,.9); border: 1px solid var(--border); border-radius: 18px; padding: 12px;
     }
-    .money-card.gram { background: linear-gradient(135deg, #1d74e8 0%, #38bdf8 58%, #2563eb 100%); }
-    .money-card.star { background: linear-gradient(135deg, #b45309 0%, #f59e0b 58%, #d97706 100%); }
-    .money-card .code-strip {
-      position: absolute; right: 10px; top: 14px; writing-mode: vertical-rl;
-      font-size: 10px; letter-spacing: 2px; opacity: .55; font-family: monospace;
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .gift-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px; cursor: pointer;
     }
-    .money-card .big { font-size: 28px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
-    .money-card .num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; letter-spacing: 1px; font-weight: 700; }
+    .gift-thumb {
+      height: 112px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.15);
+    }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-    .card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
-      padding: 11px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .gift-stage {
-      height: 116px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
-      border: 1px solid rgba(255,255,255,.16); cursor: pointer; position: relative; overflow: hidden;
-    }
-    .gift-stage svg { animation: floatGift 3s ease-in-out infinite; }
-    @keyframes floatGift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-
-    .post-card {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
-      padding: 13px; display: grid; gap: 10px;
-    }
-    .avatar {
-      width: 46px; height: 46px; border-radius: 50%; object-fit: cover;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
-      background: linear-gradient(135deg, #3390ec, #8b5cf6); flex-shrink: 0; overflow: hidden;
-    }
-    .avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .menu-list { display: grid; gap: 6px; }
-    .menu-row {
+    .chat-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); cursor: pointer;
+      padding: 11px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); cursor: pointer;
     }
-    .comment { font-size: 13px; background: rgba(255,255,255,.05); padding: 7px 10px; border-radius: 11px; }
+    .msg { padding: 9px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--border); }
+
+    .wallet-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+    .money-card {
+      border-radius: 22px; padding: 18px; min-height: 148px; display: flex; flex-direction: column;
+      justify-content: space-between; border: 1px solid rgba(255,255,255,.22);
+    }
+    .money-card.gram { background: linear-gradient(135deg, #1b72e8, #38bdf8); }
+    .money-card.star { background: linear-gradient(135deg, #b45309, #f59e0b); }
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(19,33,53,.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
+      background: rgba(16,29,49,.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
     }
     .nav-btn { background: transparent; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; padding: 6px 4px; }
     .nav-btn.active { color: #5eb3ff; }
 
-    .overlay {
-      position: fixed; inset: 0; z-index: 70; background: rgba(4,9,18,.84); backdrop-filter: blur(10px);
-      display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
+    /* Зимний экран входа как на скриншоте */
+    .auth-screen {
+      position: fixed; inset: 0; z-index: 80; overflow-y: auto;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(51,144,236,.32), transparent 45%),
+        linear-gradient(180deg, #0a1b33 0%, #091526 65%, #122842 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .modal {
-      background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
-      padding: 18px; max-width: 460px; width: 100%; display: grid; gap: 10px;
+    .auth-card {
+      width: 100%; max-width: 410px; display: grid; gap: 14px; text-align: center;
+      background: rgba(12,25,44,.78); border: 1px solid rgba(255,255,255,.14);
+      backdrop-filter: blur(16px); border-radius: 28px; padding: 24px 20px;
     }
+    .auth-logo {
+      position: relative; width: 92px; height: 92px; margin: 0 auto; border-radius: 26px;
+      background: linear-gradient(145deg, #47a3ff, #1e6fe0);
+      display: flex; align-items: center; justify-content: center; font-size: 44px;
+      box-shadow: 0 14px 34px rgba(30,111,224,.45);
+    }
+    .auth-logo::before { content: "🎅"; position: absolute; top: -22px; right: -12px; font-size: 38px; transform: rotate(16deg); }
+    .tg-field {
+      text-align: left; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 18px; padding: 12px 14px; display: grid; gap: 4px;
+    }
+    .tg-field input { background: transparent; border: 0; padding: 0; font-size: 16px; outline: none; }
+    .tg-btn { width: 100%; padding: 14px; border-radius: 16px; font-size: 16px; background: #3390ec; border: 0; color: #fff; font-weight: 700; }
+    .tg-secondary { width: 100%; padding: 13px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); }
+    .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-radius: 16px; background: rgba(255,255,255,.06); }
     .shake { animation: shakeX .36s ease; border-color: #ef4444 !important; }
     @keyframes shakeX {
-      0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); }
+      0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-6px); }
     }
-    /* Взрыв частиц при покупке */
-    #burstLayer { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
-    .spark {
-      position: absolute; width: 10px; height: 10px; border-radius: 50%;
-      animation: sparkFly .85s cubic-bezier(.16,.85,.3,1) forwards;
+
+    /* Выезжающее меню подарка снизу (как на скриншоте) */
+    .sheet-overlay { position: fixed; inset: 0; z-index: 90; background: rgba(3,8,16,.72); display: flex; align-items: flex-end; justify-content: center; }
+    .sheet {
+      width: 100%; max-width: 500px; background: #101c2d; border-radius: 26px 26px 0 0;
+      border-top: 1px solid rgba(255,255,255,.18); padding: 16px; display: grid; gap: 12px;
+      animation: slideUp .26s cubic-bezier(.16,.9,.3,1);
     }
-    @keyframes sparkFly {
-      0% { transform: translate(0,0) scale(1); opacity: 1; }
-      100% { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; }
-    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-hero { border-radius: 20px; padding: 24px; text-align: center; border: 1px solid rgba(255,255,255,.15); }
+    .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .spec-table td { padding: 8px 6px; border-top: 1px solid var(--border); }
+    .spec-table td:last-child { text-align: right; font-weight: 700; }
+
+    /* Взрыв экрана при покупке */
+    #boomOverlay { position: fixed; inset: 0; z-index: 150; pointer-events: none; overflow: hidden; }
+    .flash { position: absolute; inset: 0; background: radial-gradient(circle, rgba(255,255,255,.75), rgba(51,144,236,.35), transparent 70%); animation: flashOut .65s ease-out forwards; }
+    @keyframes flashOut { from { opacity: 1; transform: scale(.9); } to { opacity: 0; transform: scale(1.25); } }
+    .boom-piece { position: absolute; width: 12px; height: 12px; border-radius: 3px; animation: boomFly .95s cubic-bezier(.15,.85,.25,1) forwards; }
+    @keyframes boomFly { to { transform: translate(var(--tx), var(--ty)) rotate(540deg) scale(0); opacity: 0; } }
   </style>
 </head>
-<body data-theme="tg">
-  <div id="burstLayer"></div>
+<body>
+  <div id="snowLayer"></div>
+  <div id="boomOverlay"></div>
 
   <header>
     <div class="brand">
@@ -142,7 +150,7 @@
     </div>
     <div class="row">
       <span id="balancePill" class="pill">0 ⭐ · 0 💎</span>
-      <button id="openAuthBtn">Аккаунт</button>
+      <button id="openAuthBtn">Вход</button>
     </div>
   </header>
 
@@ -154,253 +162,206 @@
         <button class="shop-cat" data-cat="usernames">Юзернеймы</button>
         <button class="shop-cat" data-cat="numbers">Номера +888</button>
       </div>
-
       <div id="shop-gifts">
         <div class="card" style="margin-bottom:10px">
           <div class="row">
-            <select id="giftColorSelect">
-              <option value="frost">Расцветка: Frost</option>
-              <option value="gold">Расцветка: Gold</option>
-              <option value="ruby">Расцветка: Ruby</option>
-              <option value="jade">Расцветка: Jade</option>
-              <option value="aurora">Расцветка: Aurora</option>
-              <option value="rose">Расцветка: Rose</option>
-              <option value="cyber">Расцветка: Cyber</option>
-              <option value="obsidian">Расцветка: Obsidian</option>
+            <select id="giftModelSelect">
+              <option value="Snowfall">Модель: Snowfall</option>
+              <option value="Gold Rush">Модель: Gold Rush</option>
+              <option value="Jade Mint">Модель: Jade Mint</option>
+              <option value="Crimson">Модель: Crimson</option>
+              <option value="Obsidian">Модель: Obsidian</option>
             </select>
-            <select id="giftBgSelect">
-              <option value="linear-gradient(145deg,#193b63,#0b1729)">Фон: Лёд</option>
-              <option value="linear-gradient(145deg,#6e430b,#241504)">Фон: Золото</option>
-              <option value="linear-gradient(145deg,#6e1628,#22060c)">Фон: Рубин</option>
-              <option value="linear-gradient(145deg,#115442,#061f18)">Фон: Хвоя</option>
-              <option value="linear-gradient(145deg,#351d69,#110924)">Фон: Неон</option>
+            <select id="giftPatternSelect">
+              <option value="Cocktail">Узор: Cocktail</option>
+              <option value="Stars">Узор: Stars</option>
+              <option value="Snowflakes">Узор: Snowflakes</option>
             </select>
-            <input id="giftToInput" placeholder="Кому (@username или номер)" style="flex:1" />
+            <input id="giftToInput" placeholder="Кому (@username)" style="flex:1" />
           </div>
         </div>
         <div id="giftsGrid" class="grid"></div>
       </div>
-
       <div id="shop-usernames" class="hidden"><div id="usernamesGrid" class="grid"></div></div>
-      <div id="shop-numbers" class="hidden"><div id="numbersGrid" class="grid"></div></div>
-    </section>
-
-    <!-- 2. КАНАЛ + ЛЮДИ (открытый просмотр любого профиля) -->
-    <section id="screen-channel">
-      <div class="post-card">
-        <div class="row" style="justify-content:space-between">
-          <div>
-            <strong>PluseChat Official <span class="tg-check">✓</span></strong>
-            <div class="muted">Основатель: <span style="color:#5eb3ff;cursor:pointer" onclick="openUser('kid_offical')">@kid_offical</span> · <span style="color:#5eb3ff;cursor:pointer" onclick="openUser('kid')">@kid</span></div>
-          </div>
-          <span class="pill">#plusechat2027</span>
+      <div id="shop-numbers" class="hidden">
+        <div class="card" style="margin-bottom:10px">
+          <strong>Номера +888</strong>
+          <div class="muted">Коллекционные анонимные номера PluseChat. Покупаются только за Граммы (💎) и заменяют номер в профиле.</div>
         </div>
-        <div id="channelComposer" class="row hidden">
-          <input id="channelInput" placeholder="Пост в канал (#хештеги поддерживаются)..." style="flex:1" />
-          <button id="publishPostBtn" class="primary">Опубликовать</button>
-        </div>
-      </div>
-
-      <div id="channelFeed" style="display:grid;gap:10px"></div>
-
-      <div class="post-card">
-        <strong>Профили участников (нажмите, чтобы открыть)</strong>
-        <div id="usersDirectory" class="menu-list"></div>
+        <div id="numbersGrid" class="grid"></div>
       </div>
     </section>
 
-    <!-- 3. ПРОФИЛЬ + КАРТОЧКИ ВАЛЮТ + ПЕРЕВОДЫ ПО НОМЕРУ + АДМИНКА -->
-    <section id="screen-profile" class="hidden">
-      <div class="post-card" style="text-align:center;justify-items:center">
-        <div id="myAvatar" class="avatar" style="width:86px;height:86px;font-size:36px"></div>
-        <div id="myTitle" style="font-size:21px;font-weight:800"></div>
-        <div id="myHandleLine" class="muted"></div>
+    <!-- 2. ЧАТЫ + ПОИСК + КАНАЛ -->
+    <section id="screen-chats">
+      <div class="row" style="margin-bottom:10px">
+        <input id="searchChatsInput" placeholder="Поиск чатов, канала и @username..." style="flex:1" />
+      </div>
+      <div id="chatsList" style="display:grid;gap:8px;margin-bottom:12px"></div>
+      <div class="box">
+        <div class="row" style="justify-content:space-between;margin-bottom:8px">
+          <strong id="threadTitle">Канал PluseChat <span class="tg-check">✓</span></strong>
+          <span class="pill" id="threadKind">Channel</span>
+        </div>
+        <div id="messagesBox" style="display:grid;gap:8px;max-height:38dvh;overflow-y:auto;margin-bottom:10px"></div>
         <div class="row">
-          <label class="pill" style="cursor:pointer">Своя аватарка<input id="avatarFile" type="file" accept="image/*" class="hidden" /></label>
-          <button id="sendPremiumBtn" class="primary">PlusePremium (1000 ⭐)</button>
-          <input id="giftPremTo" placeholder="Кому Premium (@user)" style="max-width:170px" />
+          <input id="msgInput" placeholder="Написать..." style="flex:1" />
+          <button id="sendMsgBtn" class="primary">Отправить</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ПРОФИЛЬ + PLUSEPREMIUM + АДМИНКА (без бесплатного пополнения) -->
+    <section id="screen-profile" class="hidden">
+      <div class="card" style="text-align:center;display:grid;gap:8px;justify-items:center">
+        <div id="myTitle" style="font-size:22px;font-weight:800"></div>
+        <div id="mySub" class="muted"></div>
+        <div class="row">
+          <button id="buyPremiumBtn" class="primary">Купить PlusePremium (1000 ⭐)</button>
+          <input id="premTargetInput" placeholder="Подарить кому (@user)" style="max-width:170px" />
+          <button id="giftPremBtn">Подарить</button>
         </div>
       </div>
 
-      <!-- Карточки GRAM и STARS как на скриншоте[cite: 11] -->
       <div class="wallet-cards">
         <div class="money-card gram">
-          <div class="code-strip">PLUSE 2027 · GRAM</div>
           <div class="muted" style="color:#eef8ff">GRAM</div>
-          <div class="big">💎 <span id="cardGrams">0</span></div>
-          <div class="num" id="cardPhoneGram">+7 999 000 00 00</div>
-          <div class="row">
-            <button onclick="topUp('grams', 250)">Пополнить +250</button>
-            <button class="primary" onclick="openTransfer('grams')">Отправить</button>
-          </div>
+          <div style="font-size:28px;font-weight:900">💎 <span id="gramVal">0</span></div>
+          <div id="gramPhone" style="font-family:monospace;font-weight:700">+7 999 000 00 00</div>
         </div>
         <div class="money-card star">
-          <div class="code-strip">PLUSE 2027 · STARS</div>
           <div class="muted" style="color:#fffbeb">STARS</div>
-          <div class="big">⭐ <span id="cardStars">0</span></div>
-          <div class="num" id="cardPhoneStar">+7 999 000 00 00</div>
-          <div class="row">
-            <button onclick="topUp('stars', 250)">Пополнить +250</button>
-            <button class="primary" onclick="openTransfer('stars')">Отправить</button>
-          </div>
+          <div style="font-size:28px;font-weight:900">⭐ <span id="starVal">0</span></div>
+          <div id="starPhone" style="font-family:monospace;font-weight:700">+7 999 000 00 00</div>
         </div>
-      </div>
-
-      <div class="card">
-        <strong>Новогодняя тема и настройки</strong>
-        <div class="row">
-          <select id="themeSelect">
-            <option value="tg">Telegram Зима</option>
-            <option value="ny_gold">Золотой НГ</option>
-            <option value="midnight">Полночь</option>
-          </select>
-          <input id="editName" placeholder="Имя" style="flex:1" />
-          <input id="editBio" placeholder="О себе..." style="flex:1" />
-          <button id="saveProfileBtn" class="primary">Сохранить</button>
-        </div>
-        <div id="txHistory" class="menu-list"></div>
       </div>
 
       <div class="card">
         <strong>Мои подарки</strong>
-        <div id="myInventory" class="grid"></div>
+        <div id="myGifts" class="grid"></div>
       </div>
 
-      <!-- Полная админ-панель -->
-      <div id="adminCard" class="card hidden">
+      <div id="adminBox" class="card hidden">
         <strong>Админ-панель (@kid_offical)</strong>
         <div class="row">
-          <input id="admTarget" placeholder="@username или номер" />
-          <input id="admStars" type="number" placeholder="⭐" style="max-width:85px" />
-          <input id="admGrams" type="number" placeholder="💎" style="max-width:85px" />
+          <input id="admUser" placeholder="@username" />
+          <input id="admStars" type="number" placeholder="⭐" style="max-width:90px" />
+          <input id="admGrams" type="number" placeholder="💎" style="max-width:90px" />
           <button id="admGrantBtn" class="primary">Выдать</button>
         </div>
-        <div class="row">
-          <button id="admBanBtn" class="danger">Бан</button>
-          <button id="admMuteBtn">Мут</button>
-          <button id="admVerifyBtn">Синяя галочка</button>
-          <button id="admDeleteBtn" class="danger">Удалить аккаунт</button>
-        </div>
-        <div class="row">
-          <input id="admLogQuery" placeholder="Логи по @username или #хештегу" style="flex:1" />
-          <button id="admLogsBtn">Логи</button>
-        </div>
-        <div id="admStatus" class="muted"></div>
-        <div id="admLogsList" class="menu-list"></div>
+        <div id="admNote" class="muted"></div>
       </div>
     </section>
 
     <!-- 4. ЗВОНКИ -->
     <section id="screen-calls" class="hidden">
-      <div class="post-card">
+      <div class="card">
         <strong>Звонки</strong>
         <div class="row">
-          <input id="callTarget" placeholder="@username или номер" style="flex:1" />
+          <input id="callTarget" placeholder="@username" style="flex:1" />
           <button id="callBtn" class="primary">Позвонить</button>
         </div>
-        <div id="callLog" class="menu-list"></div>
+        <div id="callList" style="display:grid;gap:6px;margin-top:10px"></div>
       </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
     <button class="nav-btn" data-nav="shop"><span>🛍️</span><span>Магазин</span></button>
-    <button class="nav-btn active" data-nav="channel"><span>📢</span><span>Канал</span></button>
+    <button class="nav-btn active" data-nav="chats"><span>💬</span><span>Чаты</span></button>
     <button class="nav-btn" data-nav="profile"><span>👤</span><span>Профиль</span></button>
     <button class="nav-btn" data-nav="calls"><span>📞</span><span>Звонки</span></button>
   </nav>
 
-  <!-- Регистрация по почте + тряска + код + ник + отдельный вход админа -->
-  <div id="authModal" class="overlay hidden">
-    <div id="authBox" class="modal">
-      <h3>Вход / Регистрация</h3>
-      <div class="row">
-        <button id="tabMail" class="primary" style="flex:1">Почта</button>
-        <button id="tabAdmin" style="flex:1">Админ</button>
+  <!-- Зимний экран входа (без кнопки админа: код 201567 на шаге кода -> @kid_offical) -->
+  <div id="authScreen" class="auth-screen hidden">
+    <div id="authCard" class="auth-card">
+      <div class="auth-logo">✈️</div>
+      <div>
+        <h2 style="margin:0">PluseChat <span class="tg-check">✓</span></h2>
+        <div class="muted">Быстрая. Безопасная. Удобная.</div>
       </div>
-      <div id="authMailPane" style="display:grid;gap:8px">
-        <input id="authEmail" type="email" placeholder="Почта (name@mail.ru)" />
-        <button id="sendCodeBtn" class="primary">Отправить код</button>
-        <div id="codeBox" class="hidden" style="display:grid;gap:8px">
-          <div id="codePreview" class="pill"></div>
-          <input id="authCode" placeholder="6-значный код" />
-          <button id="checkCodeBtn" class="primary">Подтвердить</button>
+
+      <div id="stepEmail" style="display:grid;gap:10px">
+        <div class="tg-field">
+          <span class="muted">Почта</span>
+          <input id="emailInput" type="email" placeholder="example@mail.com" />
         </div>
-        <div id="nickBox" class="hidden" style="display:grid;gap:8px">
-          <input id="authNick" placeholder="Выберите ник (@username)" />
-          <input id="authName" placeholder="Имя" />
-          <button id="createAccBtn" class="primary">Создать аккаунт</button>
+        <button id="emailNextBtn" class="tg-btn">Продолжить</button>
+        <div class="muted">или</div>
+        <button id="qrBtn" class="tg-secondary">Войти по QR-коду</button>
+        <div class="switch-row">
+          <span>Синхронизировать контакты</span>
+          <input id="syncContacts" type="checkbox" checked />
         </div>
       </div>
-      <div id="authAdminPane" class="hidden" style="display:grid;gap:8px">
-        <input id="adminKey" type="password" placeholder="Ключ основателя (201567)" />
-        <button id="adminLoginBtn" class="primary">Войти как @kid_offical</button>
+
+      <div id="stepCode" class="hidden" style="display:grid;gap:10px">
+        <div id="codeInfo" class="pill"></div>
+        <div class="tg-field">
+          <span class="muted">Код из письма</span>
+          <input id="codeInput" placeholder="6 цифр" />
+        </div>
+        <button id="codeNextBtn" class="tg-btn">Подтвердить</button>
       </div>
-      <div id="authMsg" style="color:#f87171;font-size:13px"></div>
-      <button id="closeAuthBtn">Закрыть</button>
+
+      <div id="stepNick" class="hidden" style="display:grid;gap:10px">
+        <div class="tg-field">
+          <span class="muted">Выберите ник</span>
+          <input id="nickInput" placeholder="username" />
+        </div>
+        <button id="nickNextBtn" class="tg-btn">Завершить</button>
+      </div>
+
+      <div id="authError" style="color:#f87171;font-size:13px"></div>
+      <div class="muted">🔒 Ваши данные в безопасности с PluseChat ✓</div>
     </div>
   </div>
 
-  <!-- Перевод по номеру / нику -->
-  <div id="transferModal" class="overlay hidden">
-    <div class="modal">
-      <h3 id="transferTitle">Перевод</h3>
-      <input id="transferTarget" placeholder="Номер (+7 999... / +888...) или @username" />
-      <input id="transferAmount" type="number" min="1" placeholder="Сумма" />
-      <div class="row">
-        <button id="confirmTransferBtn" class="primary" style="flex:1">Перевести</button>
-        <button id="closeTransferBtn">Отмена</button>
+  <!-- Выезжающее меню подарка снизу (в стиле скриншота) -->
+  <div id="giftSheetOverlay" class="sheet-overlay hidden">
+    <div class="sheet">
+      <div class="row" style="justify-content:space-between">
+        <button id="closeSheetBtn">✕</button>
+        <span class="pill" id="sheetBalance">Баланс ⭐ 0</span>
       </div>
-    </div>
-  </div>
-
-  <!-- Профиль любого пользователя -->
-  <div id="userModal" class="overlay hidden">
-    <div class="modal">
-      <div id="userModalBody" style="display:grid;gap:8px"></div>
-      <div class="row">
-        <input id="giftUserInput" placeholder="Подарить подарок (id, напр. tree)" style="flex:1" />
-        <button id="sendGiftFromProfileBtn" class="primary">Подарить</button>
+      <div id="sheetHero" class="sheet-hero"></div>
+      <div style="text-align:center">
+        <h3 id="sheetTitle" style="margin:0"></h3>
+        <div id="sheetSub" class="muted"></div>
       </div>
-      <button id="closeUserModalBtn">Закрыть</button>
+      <table class="spec-table">
+        <tr><td>Владелец</td><td id="sheetOwner"></td></tr>
+        <tr><td>Модель</td><td id="sheetModel"></td></tr>
+        <tr><td>Узор</td><td id="sheetPattern"></td></tr>
+        <tr><td>Фон</td><td id="sheetBg"></td></tr>
+        <tr><td>Наличие</td><td id="sheetSupply"></td></tr>
+      </table>
+      <button id="sheetBuyBtn" class="tg-btn">Купить</button>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://ТВОЙ_PROJECT_REF.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable__Lckpa4-3YnSheIy0di_Mw_q8XuHLWb';
-    const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('ТВОЙ_PROJECT_REF'))
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
     const ADMIN_CODE = '201567';
-    const STORAGE_KEY = 'plusechat_2027_full_v1';
-    const PALETTE = {
-      frost: '#38bdf8', gold: '#facc15', ruby: '#fb7185', jade: '#34d399',
-      aurora: '#a78bfa', rose: '#f472b6', cyber: '#22d3ee', obsidian: '#cbd5e1'
-    };
-    const GIFTS = [
-      ['tree','Ёлка 2027',120],['cap','Кепка Мороза',250],['crown','Корона Зимы',500],['diamond','Алмаз TG',300],
-      ['rocket','Ракета НГ',220],['trophy','Кубок Года',380],['ring','Кольцо Лёд',190],['cake','Торт 2027',140],
-      ['clock','Часы 23:59',170],['dragon','Дракон Frost',1500],['bell','Колокольчик',95],['globe','Снежный Шар',310],
-      ['key','Ключ VIP',650],['flame','Огонь 2027',130],['gift','Коробка Чудес',160],['star','Звезда 2027',110],
-      ['snow','Снежинка',55],['sleigh','Сани',420],['vinyl','Винил',180],['cam','Камера',240],
-      ['mic','Микрофон',210],['pad','Геймпад',280],['shield','Щит Frost',340],['pepe','Плюш Пепе',50000]
-    ];
+    const STORAGE_KEY = 'plusechat_2027_winter_v1';
 
-    function giftSvg(kind, color, size = 66) {
-      const shapes = {
-        tree: `<polygon points="32,5 13,32 51,32" fill="${color}"/><polygon points="32,20 9,49 55,49" fill="${color}" opacity=".85"/><rect x="27" y="49" width="10" height="9" rx="2" fill="#92400e"/>`,
-        cap: `<path d="M11 39c0-15 9-25 21-25s21 10 21 25H11z" fill="${color}"/><rect x="8" y="37" width="48" height="8" rx="4" fill="#f8fafc"/>`,
-        crown: `<path d="M9 47L14 18l12 13 6-18 6 18 12-13 5 29H9z" fill="${color}"/>`,
-        diamond: `<polygon points="17,11 47,11 58,26 32,56 6,26" fill="${color}"/>`,
-        rocket: `<ellipse cx="32" cy="30" rx="11" ry="22" fill="${color}"/><polygon points="21,43 12,53 24,50" fill="#f8fafc"/><polygon points="43,43 52,53 40,50" fill="#f8fafc"/>`,
-        trophy: `<path d="M17 11h30v19a15 15 0 0 1-30 0V11z" fill="${color}"/><rect x="24" y="47" width="16" height="8" rx="2" fill="#e2e8f0"/>`,
-        ring: `<circle cx="32" cy="37" r="15" fill="none" stroke="${color}" stroke-width="6"/><polygon points="32,8 40,17 24,17" fill="#bae6fd"/>`,
-        cake: `<rect x="13" y="28" width="38" height="25" rx="6" fill="${color}"/><rect x="30" y="11" width="4" height="17" fill="#fde047"/>`
-      };
-      const inner = shapes[kind] || `<circle cx="32" cy="32" r="19" fill="${color}"/><circle cx="32" cy="32" r="8" fill="#0b1422" opacity=".35"/>`;
-      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">${inner}</svg>`;
-    }
+    const GIFTS = [
+      ['cap','Durov\'s Cap',640,'#22a07a','🧢','4 710/4 774 выпущено'],
+      ['tree','Winter Pine',180,'#1b7f5c','🎄','1 820/2 500 выпущено'],
+      ['crown','Frost Crown',950,'#7c3aed','👑','310/500 выпущено'],
+      ['diamond','TON Crystal',420,'#0284c7','💎','2 900/5 000 выпущено'],
+      ['rocket','NY Rocket',310,'#ea580c','🚀','1 120/2 000 выпущено'],
+      ['cake','Midnight Cake',150,'#db2777','🎂','3 400/5 000 выпущено'],
+      ['clock','23:59 Watch',520,'#4f46e5','🕰️','640/1 000 выпущено'],
+      ['pepe','Plush Pepe',50000,'#15803d','🐸','12/50 выпущено']
+    ];
+    const MODEL_BG = {
+      'Snowfall': 'linear-gradient(145deg,#22a07a,#135e47)',
+      'Gold Rush': 'linear-gradient(145deg,#d97706,#78350f)',
+      'Jade Mint': 'linear-gradient(145deg,#0d9488,#115e59)',
+      'Crimson': 'linear-gradient(145deg,#e11d48,#881337)',
+      'Obsidian': 'linear-gradient(145deg,#334155,#0f172a)'
+    };
 
     function norm(u) { return String(u || '').trim().replace(/^@+/, '').toLowerCase(); }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
@@ -412,13 +373,16 @@
 
     function defaultState() {
       return {
-        nav: 'channel', shopCat: 'gifts', theme: 'tg',
-        me: null, genCode: '', pendingEmail: '', transferCurrency: 'grams', modalUser: null,
-        posts: [{ id: 'p1', author: 'kid_offical', text: 'Обновление #plusechat2027: карточки GRAM/STARS, переводы по номеру и новые расцветки подарков!', time: '22:10' }],
-        tx: [], calls: [],
+        nav: 'shop', shopCat: 'gifts', activeThread: 'channel', search: '',
+        me: null, tempEmail: '', tempCode: '', selectedGift: null,
+        threads: {
+          channel: [{ sender: 'kid_offical', text: 'Добро пожаловать в канал PluseChat 2027 ✓' }],
+          kid: [{ sender: 'kid', text: 'Официальный аккаунт @kid на связи.' }]
+        },
+        calls: [],
         users: {
-          kid_offical: { username: 'kid_offical', name: 'Kid Official', avatar: '👑', bio: 'Основатель PluseChat 2027', phone: '+888 0404 0888', stars: 9999, grams: 9999, hasPremium: true, verified: true, isFounder: true, banned: false, muted: false, inventory: [] },
-          kid: { username: 'kid', name: 'KID', avatar: '⚡', bio: 'Официальный аккаунт kid', phone: '+7 999 777 20 27', stars: 500, grams: 500, hasPremium: true, verified: true, banned: false, muted: false, inventory: [] }
+          kid_offical: { username: 'kid_offical', name: 'Kid Official', phone: '+888 0404 0888', stars: 9999, grams: 9999, hasPremium: true, verified: true, isFounder: true, gifts: [] },
+          kid: { username: 'kid', name: 'KID', phone: '+7 999 777 20 27', stars: 0, grams: 0, hasPremium: true, verified: true, gifts: [] }
         }
       };
     }
@@ -427,357 +391,260 @@
       try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
       catch { return defaultState(); }
     })();
+    function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
-    async function persist() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-      if (!sb || !state.me) return;
-      const h = norm(state.me.username);
-      state.users[h] = { ...state.me };
-      const { error } = await sb.from('profiles').upsert({
-        username: h, display_name: state.me.name, stars: state.me.stars || 0, grams: state.me.grams || 0,
-        has_premium: !!state.me.hasPremium, verified: !!(state.me.verified || state.me.isFounder),
-        is_banned: !!state.me.banned, is_muted: !!state.me.muted, state_json: state.me, updated_at: new Date().toISOString()
-      }, { onConflict: 'username' });
-      document.getElementById('cloudStatus').textContent = error ? 'Ошибка RLS' : 'Supabase OK';
+    // Снежинки
+    const snowLayer = document.getElementById('snowLayer');
+    for (let i = 0; i < 28; i++) {
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = i % 2 ? '❄' : '•';
+      f.style.left = (Math.random() * 100) + '%';
+      f.style.fontSize = (10 + Math.random() * 14) + 'px';
+      f.style.animationDuration = (7 + Math.random() * 9) + 's';
+      f.style.animationDelay = (-Math.random() * 10) + 's';
+      snowLayer.appendChild(f);
     }
 
-    function burst(x = window.innerWidth / 2, y = window.innerHeight / 2) {
-      const layer = document.getElementById('burstLayer');
-      const colors = ['#38bdf8','#facc15','#fb7185','#34d399','#a78bfa','#fff'];
-      for (let i = 0; i < 28; i++) {
-        const el = document.createElement('div');
-        el.className = 'spark';
-        const angle = (Math.PI * 2 * i) / 28;
-        const dist = 70 + Math.random() * 140;
-        el.style.left = x + 'px'; el.style.top = y + 'px';
-        el.style.background = colors[i % colors.length];
-        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
-        el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-        layer.appendChild(el);
-        setTimeout(() => el.remove(), 900);
+    function screenBoom() {
+      const layer = document.getElementById('boomOverlay');
+      const flash = document.createElement('div');
+      flash.className = 'flash';
+      layer.appendChild(flash);
+      const colors = ['#38bdf8','#facc15','#fb7185','#34d399','#a855f7','#fff'];
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      for (let i = 0; i < 48; i++) {
+        const p = document.createElement('div');
+        p.className = 'boom-piece';
+        const ang = (Math.PI * 2 * i) / 48;
+        const dist = 120 + Math.random() * 260;
+        p.style.left = cx + 'px'; p.style.top = cy + 'px';
+        p.style.background = colors[i % colors.length];
+        p.style.setProperty('--tx', Math.cos(ang) * dist + 'px');
+        p.style.setProperty('--ty', Math.sin(ang) * dist + 'px');
+        layer.appendChild(p);
       }
-    }
-
-    function checkBadge(u) {
-      const v = (u?.verified || u?.isFounder || norm(u?.username) === 'kid_offical') ? ' <span class="tg-check">✓</span>' : '';
-      const p = u?.hasPremium ? ' <span class="prem-tag">Premium</span>' : '';
-      return v + p;
-    }
-
-    function setAvatar(el, av) {
-      if (av && av.startsWith('data:image')) el.innerHTML = `<img src="${av}" alt="" />`;
-      else el.textContent = av || '👤';
+      setTimeout(() => { layer.innerHTML = ''; }, 1050);
     }
 
     function render() {
-      document.body.dataset.theme = state.theme || 'tg';
-      document.getElementById('themeSelect').value = state.theme || 'tg';
       const me = state.me;
       const isAdmin = !!(me && (me.isFounder || norm(me.username) === 'kid_offical'));
       document.getElementById('balancePill').textContent = `${me?.stars || 0} ⭐ · ${me?.grams || 0} 💎`;
-      document.getElementById('channelComposer').classList.toggle('hidden', !isAdmin);
-      document.getElementById('adminCard').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminBox').classList.toggle('hidden', !isAdmin);
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === state.nav));
-      ['shop','channel','profile','calls'].forEach(id => document.getElementById('screen-' + id).classList.toggle('hidden', id !== state.nav));
+      ['shop','chats','profile','calls'].forEach(id => document.getElementById('screen-' + id).classList.toggle('hidden', id !== state.nav));
       document.querySelectorAll('.shop-cat').forEach(b => b.classList.toggle('primary', b.dataset.cat === state.shopCat));
       ['gifts','usernames','numbers'].forEach(c => document.getElementById('shop-' + c).classList.toggle('hidden', c !== state.shopCat));
 
-      renderShop(); renderChannel(); renderProfile(); renderCalls();
+      renderGifts(); renderUsernames(); renderNumbers(); renderChats(); renderProfile(); renderCalls();
     }
 
-    function renderShop() {
-      const colorName = document.getElementById('giftColorSelect').value;
-      const hex = PALETTE[colorName] || '#38bdf8';
-      const bg = document.getElementById('giftBgSelect').value;
-      document.getElementById('giftsGrid').innerHTML = GIFTS.map(([id, title, price]) => `
-        <div class="card">
-          <div class="gift-stage" style="background:${bg}" onclick="buyGift('${id}','${esc(title)}',${price},'${colorName}',event)">${giftSvg(id, hex, 68)}</div>
+    function renderGifts() {
+      const model = document.getElementById('giftModelSelect').value;
+      const bg = MODEL_BG[model] || MODEL_BG.Snowfall;
+      document.getElementById('giftsGrid').innerHTML = GIFTS.map(([id, title, price, , emoji]) => `
+        <div class="gift-card" onclick="openGiftSheet('${id}')">
+          <div class="gift-thumb" style="background:${bg}"><span style="font-size:48px">${emoji}</span></div>
           <strong>${esc(title)}</strong>
-          <div class="muted">${price} ⭐ · ${colorName}</div>
-          <button class="primary" onclick="buyGift('${id}','${esc(title)}',${price},'${colorName}',event)">Купить</button>
+          <div class="muted">${price} ⭐</div>
         </div>
       `).join('');
+    }
 
-      const nicks = ['kid','founder','frost','ny2027','vip','santa','star','ice','neon','plus','gram','ton'];
-      const owned = me?.ownedUsernames || [];
-      document.getElementById('usernamesGrid').innerHTML = nicks.map((h, i) => {
-        const p = 1500 - i * 90;
-        return `<div class="card"><strong>@${h}</strong><div class="muted">${p} ⭐</div>
-          <button ${owned.includes(h) ? 'disabled' : 'class="primary"'} onclick="buyNick('${h}',${p},event)">${owned.includes(h) ? 'Ваш' : 'Купить'}</button></div>`;
-      }).join('');
+    function openGiftSheet(id) {
+      const g = GIFTS.find(x => x[0] === id); if (!g) return;
+      const model = document.getElementById('giftModelSelect').value;
+      const pattern = document.getElementById('giftPatternSelect').value;
+      const bg = MODEL_BG[model] || MODEL_BG.Snowfall;
+      state.selectedGift = { id: g[0], title: g[1], price: g[2], emoji: g[4], supply: g[5], model, pattern, bg };
+      document.getElementById('sheetBalance').textContent = `Баланс ⭐ ${state.me?.stars || 0}`;
+      const hero = document.getElementById('sheetHero');
+      hero.style.background = bg;
+      hero.innerHTML = `<div style="font-size:74px">${g[4]}</div>`;
+      document.getElementById('sheetTitle').textContent = `${g[1]} #${Math.floor(100 + Math.random() * 899)}`;
+      document.getElementById('sheetSub').textContent = model;
+      document.getElementById('sheetOwner').textContent = '@' + (state.me?.username || 'guest');
+      document.getElementById('sheetModel').textContent = model;
+      document.getElementById('sheetPattern').textContent = pattern;
+      document.getElementById('sheetBg').textContent = model;
+      document.getElementById('sheetSupply').textContent = g[5];
+      document.getElementById('giftSheetOverlay').classList.remove('hidden');
+    }
 
-      const nums = Array.from({ length: 24 }, (_, i) => `+888 2027 ${String(i + 1).padStart(4, '0')}`);
-      document.getElementById('numbersGrid').innerHTML = nums.map((num, i) => {
-        const p = 3200 - i * 100;
+    document.getElementById('closeSheetBtn').onclick = () => document.getElementById('giftSheetOverlay').classList.add('hidden');
+    document.getElementById('sheetBuyBtn').onclick = () => {
+      if (!state.me) return document.getElementById('authScreen').classList.remove('hidden');
+      const g = state.selectedGift; if (!g) return;
+      if ((state.me.stars || 0) < g.price) return alert('Не хватает звёзд');
+      state.me.stars -= g.price;
+      const to = norm(document.getElementById('giftToInput').value) || norm(state.me.username);
+      const target = state.users[to] || state.me;
+      target.gifts = [...(target.gifts || []), g];
+      if (norm(target.username) === norm(state.me.username)) state.me.gifts = target.gifts;
+      document.getElementById('giftSheetOverlay').classList.add('hidden');
+      screenBoom(); save(); render();
+    };
+
+    function renderUsernames() {
+      const nicks = [['kid',1500],['2027',1200],['frost',900],['vip',700],['plus',500]];
+      const owned = state.me?.ownedUsernames || [];
+      document.getElementById('usernamesGrid').innerHTML = nicks.map(([h, p]) => `
+        <div class="card"><strong>@${h}</strong><div class="muted">${p} ⭐</div>
+          <button ${owned.includes(h) ? 'disabled' : 'class="primary"'} onclick="buyNick('${h}',${p})">${owned.includes(h) ? 'Ваш' : 'Купить'}</button></div>
+      `).join('');
+    }
+    function buyNick(h, p) {
+      if (!state.me || state.me.stars < p) return alert('Не хватает звёзд');
+      state.me.stars -= p; state.me.ownedUsernames = [...(state.me.ownedUsernames || []), h]; state.me.username = h;
+      screenBoom(); save(); render();
+    }
+
+    function renderNumbers() {
+      const nums = Array.from({ length: 12 }, (_, i) => [`+888 0404 ${String(1000 + i * 111)}`, 3000 - i * 180]);
+      document.getElementById('numbersGrid').innerHTML = nums.map(([num, p]) => {
         const active = state.me?.phone === num;
         return `<div class="card"><strong>${num}</strong><div class="muted">${p} 💎</div>
-          <button class="${active ? '' : 'primary'}" onclick="buyNum('${num}',${p},event)">${active ? 'Активен' : 'Купить'}</button></div>`;
+          <button class="${active ? '' : 'primary'}" onclick="buy888('${num}',${p})">${active ? 'Активен' : 'Купить за 💎'}</button></div>`;
       }).join('');
     }
-
-    async function buyGift(id, title, price, colorName, ev) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      if (state.me.banned) return alert('Аккаунт заблокирован');
-      if (state.me.stars < price) return alert('Не хватает звёзд');
-      state.me.stars -= price;
-      const toRaw = document.getElementById('giftToInput').value.trim();
-      const targetUser = findUserByHandleOrPhone(toRaw) || state.me;
-      const bg = document.getElementById('giftBgSelect').value;
-      const item = { id, title, colorName, bg, from: norm(state.me.username) };
-      targetUser.inventory = [...(targetUser.inventory || []), item];
-      if (norm(targetUser.username) === norm(state.me.username)) state.me.inventory = targetUser.inventory;
-      burst(ev?.clientX, ev?.clientY);
-      await persist(); render();
-    }
-
-    async function buyNick(h, p, ev) {
-      if (!state.me || state.me.stars < p) return alert('Не хватает звёзд');
-      state.me.stars -= p;
-      state.me.ownedUsernames = [...(state.me.ownedUsernames || []), h];
-      state.me.username = h;
-      burst(ev?.clientX, ev?.clientY);
-      await persist(); render();
-    }
-
-    async function buyNum(num, p, ev) {
+    function buy888(num, p) {
       if (!state.me || state.me.grams < p) return alert('Не хватает Граммов (💎)');
-      state.me.grams -= p;
-      state.me.phone = num;
-      burst(ev?.clientX, ev?.clientY);
-      await persist(); render();
+      state.me.grams -= p; state.me.phone = num; screenBoom(); save(); render();
     }
 
-    function findUserByHandleOrPhone(q) {
-      const clean = String(q || '').trim();
-      if (!clean) return null;
-      const h = norm(clean);
-      if (state.users[h]) return state.users[h];
-      return Object.values(state.users).find(u => u.phone === clean) || null;
-    }
+    function renderChats() {
+      const q = norm(document.getElementById('searchChatsInput').value);
+      const list = [
+        { id: 'channel', title: 'PluseChat Official ✓', sub: 'Канал основателя @kid_offical' },
+        { id: 'kid', title: 'KID ✓', sub: '@kid' },
+        ...Object.keys(state.threads).filter(k => !['channel','kid'].includes(k)).map(k => ({ id: k, title: k, sub: 'Чат' }))
+      ].filter(x => !q || x.title.toLowerCase().includes(q) || x.sub.toLowerCase().includes(q));
 
-    function renderChannel() {
-      document.getElementById('channelFeed').innerHTML = state.posts.map(p => {
-        const u = state.users[norm(p.author)] || { username: p.author, name: p.author };
-        return `<div class="post-card">
-          <div class="row" style="justify-content:space-between">
-            <strong style="cursor:pointer" onclick="openUser('${esc(p.author)}')">${esc(u.name || p.author)}${checkBadge(u)}</strong>
-            <span class="muted">${esc(p.time)}</span>
-          </div>
-          <div>${esc(p.text)}</div>
-        </div>`;
-      }).join('');
-
-      document.getElementById('usersDirectory').innerHTML = Object.values(state.users).map(u => `
-        <div class="menu-row" onclick="openUser('${esc(u.username)}')">
-          <div class="row"><div class="avatar" id="dir_${esc(u.username)}"></div><div><strong>${esc(u.name)}${checkBadge(u)}</strong><div class="muted">@${esc(u.username)} · ${esc(u.phone)}</div></div></div>
-          <span class="muted">Открыть ›</span>
+      document.getElementById('chatsList').innerHTML = list.map(x => `
+        <div class="chat-row" onclick="openThread('${esc(x.id)}')">
+          <div><strong>${esc(x.title)}</strong><div class="muted">${esc(x.sub)}</div></div>
+          <span class="pill">›</span>
         </div>
       `).join('');
-      Object.values(state.users).forEach(u => {
-        const el = document.getElementById('dir_' + u.username);
-        if (el) setAvatar(el, u.avatar);
-      });
+
+      document.getElementById('threadTitle').innerHTML = `${esc(state.activeThread)} ${state.activeThread === 'channel' ? '<span class="tg-check">✓</span>' : ''}`;
+      const msgs = state.threads[state.activeThread] || [];
+      document.getElementById('messagesBox').innerHTML = msgs.map(m => `<div class="msg"><strong>@${esc(m.sender)}:</strong> ${esc(m.text)}</div>`).join('');
     }
+    function openThread(id) { state.activeThread = id; renderChats(); }
 
     function renderProfile() {
-      const me = state.me || { username: 'guest', name: 'Гость', avatar: '👤', phone: '+7 999 000 00 00', stars: 0, grams: 0, inventory: [] };
-      setAvatar(document.getElementById('myAvatar'), me.avatar);
-      document.getElementById('myTitle').innerHTML = `${esc(me.name)}${checkBadge(me)}`;
-      document.getElementById('myHandleLine').textContent = `@${me.username} · ${me.phone}`;
-      document.getElementById('cardGrams').textContent = me.grams || 0;
-      document.getElementById('cardStars').textContent = me.stars || 0;
-      document.getElementById('cardPhoneGram').textContent = me.phone || '+7 999 000 00 00';
-      document.getElementById('cardPhoneStar').textContent = me.phone || '+7 999 000 00 00';
-      document.getElementById('editName').value = me.name || '';
-      document.getElementById('editBio').value = me.bio || '';
-
-      document.getElementById('txHistory').innerHTML = (state.tx || []).slice(0, 8).map(t =>
-        `<div class="comment">${esc(t.text)}</div>`
-      ).join('') || '<div class="muted">Переводов пока нет</div>';
-
-      document.getElementById('myInventory').innerHTML = (me.inventory || []).map(i =>
-        `<div class="card"><div class="gift-stage" style="background:${i.bg || '#193b63'}">${giftSvg(i.id, PALETTE[i.colorName] || '#38bdf8', 58)}</div><strong>${esc(i.title)}</strong></div>`
-      ).join('') || '<div class="muted">Инвентарь пуст</div>';
-    }
-
-    function openUser(handle) {
-      const u = state.users[norm(handle)]; if (!u) return;
-      state.modalUser = norm(handle);
-      document.getElementById('userModalBody').innerHTML = `
-        <div class="row"><div class="avatar" id="mAv"></div><div><h3 style="margin:0">${esc(u.name)}${checkBadge(u)}</h3><div class="muted">@${esc(u.username)} · ${esc(u.phone)}</div></div></div>
-        <div>${esc(u.bio || 'Без описания')}</div>
-        <div class="muted">Подарков: ${(u.inventory || []).length}</div>
-        <div class="grid">${(u.inventory || []).map(i => `<div class="card"><div class="gift-stage" style="background:${i.bg || '#193b63'}">${giftSvg(i.id, PALETTE[i.colorName] || '#38bdf8', 48)}</div><div class="muted">${esc(i.title)}</div></div>`).join('')}</div>
-      `;
-      setAvatar(document.getElementById('mAv'), u.avatar);
-      document.getElementById('userModal').classList.remove('hidden');
+      const me = state.me || { username: 'guest', name: 'Гость', phone: '+7 999 000 00 00', stars: 0, grams: 0, gifts: [] };
+      const check = (me.verified || me.isFounder || norm(me.username) === 'kid_offical') ? ' <span class="tg-check">✓</span>' : '';
+      document.getElementById('myTitle').innerHTML = `${esc(me.name)}${check}`;
+      document.getElementById('mySub').textContent = `@${me.username} · ${me.phone}`;
+      document.getElementById('gramVal').textContent = me.grams || 0;
+      document.getElementById('starVal').textContent = me.stars || 0;
+      document.getElementById('gramPhone').textContent = me.phone;
+      document.getElementById('starPhone').textContent = me.phone;
+      document.getElementById('myGifts').innerHTML = (me.gifts || []).map(g =>
+        `<div class="gift-card"><div class="gift-thumb" style="background:${g.bg}"><span style="font-size:40px">${g.emoji}</span></div><strong>${esc(g.title)}</strong></div>`
+      ).join('') || '<div class="muted">Подарков нет</div>';
     }
 
     function renderCalls() {
-      document.getElementById('callLog').innerHTML = (state.calls || []).map(c =>
-        `<div class="menu-row"><span>📞 ${esc(c.who)}</span><span class="muted">${esc(c.time)}</span></div>`
-      ).join('');
+      document.getElementById('callList').innerHTML = (state.calls || []).map(c => `<div class="chat-row"><span>📞 @${esc(c.who)}</span><span class="muted">${esc(c.time)}</span></div>`).join('');
     }
 
-    // События
-    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.nav = b.dataset.nav; persist(); render(); });
-    document.querySelectorAll('.shop-cat').forEach(b => b.onclick = () => { state.shopCat = b.dataset.cat; render(); });
-    document.getElementById('giftColorSelect').onchange = renderShop;
-    document.getElementById('giftBgSelect').onchange = renderShop;
-
-    document.getElementById('openAuthBtn').onclick = () => { document.getElementById('authMsg').textContent = ''; document.getElementById('authModal').classList.remove('hidden'); };
-    document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.add('hidden');
-    document.getElementById('tabMail').onclick = () => { document.getElementById('tabMail').classList.add('primary'); document.getElementById('tabAdmin').classList.remove('primary'); document.getElementById('authMailPane').classList.remove('hidden'); document.getElementById('authAdminPane').classList.add('hidden'); };
-    document.getElementById('tabAdmin').onclick = () => { document.getElementById('tabAdmin').classList.add('primary'); document.getElementById('tabMail').classList.remove('primary'); document.getElementById('authAdminPane').classList.remove('hidden'); document.getElementById('authMailPane').classList.add('hidden'); };
-
+    // Регистрация и вход по коду 201567 -> @kid_offical
     function shakeAuth(msg) {
-      const box = document.getElementById('authBox');
-      document.getElementById('authMsg').textContent = msg;
+      const box = document.getElementById('authCard');
+      document.getElementById('authError').textContent = msg;
       box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
     }
-    document.getElementById('sendCodeBtn').onclick = () => {
-      const email = document.getElementById('authEmail').value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return shakeAuth('Неверная почта!');
-      state.pendingEmail = email;
-      state.genCode = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById('authMsg').textContent = '';
-      document.getElementById('codePreview').textContent = 'Код: ' + state.genCode;
-      document.getElementById('codeBox').classList.remove('hidden');
+    document.getElementById('openAuthBtn').onclick = () => document.getElementById('authScreen').classList.remove('hidden');
+    document.getElementById('emailNextBtn').onclick = () => {
+      const email = document.getElementById('emailInput').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return shakeAuth('Введите корректную почту');
+      state.tempEmail = email;
+      state.tempCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('authError').textContent = '';
+      document.getElementById('codeInfo').textContent = `Код: ${state.tempCode} (или 201567 для основателя)`;
+      document.getElementById('stepEmail').classList.add('hidden');
+      document.getElementById('stepCode').classList.remove('hidden');
     };
-    document.getElementById('checkCodeBtn').onclick = () => {
-      if (document.getElementById('authCode').value.trim() !== state.genCode) return shakeAuth('Неверный код!');
-      document.getElementById('authMsg').textContent = '';
-      document.getElementById('nickBox').classList.remove('hidden');
+    document.getElementById('qrBtn').onclick = () => {
+      document.getElementById('codeInfo').textContent = 'QR-вход: введите 201567 или код';
+      document.getElementById('stepEmail').classList.add('hidden');
+      document.getElementById('stepCode').classList.remove('hidden');
     };
-    document.getElementById('createAccBtn').onclick = async () => {
-      const u = norm(document.getElementById('authNick').value) || 'user_' + Math.floor(100 + Math.random() * 899);
-      const name = document.getElementById('authName').value.trim() || u;
+    document.getElementById('codeNextBtn').onclick = () => {
+      const code = document.getElementById('codeInput').value.trim();
+      if (code === ADMIN_CODE) {
+        state.me = { ...state.users.kid_offical, isFounder: true, verified: true, hasPremium: true };
+        document.getElementById('authScreen').classList.add('hidden');
+        screenBoom(); save(); render();
+        return;
+      }
+      if (code !== state.tempCode) return shakeAuth('Неверный код');
+      document.getElementById('authError').textContent = '';
+      document.getElementById('stepCode').classList.add('hidden');
+      document.getElementById('stepNick').classList.remove('hidden');
+    };
+    document.getElementById('nickNextBtn').onclick = () => {
+      const u = norm(document.getElementById('nickInput').value) || 'user_' + Math.floor(100 + Math.random() * 899);
       const isFounder = u === 'kid_offical';
       state.me = {
-        username: u, name, email: state.pendingEmail, avatar: '❄️', bio: '',
-        phone: isFounder ? '+888 0404 0888' : rand7999(), stars: 200, grams: 200,
-        hasPremium: isFounder, verified: isFounder, isFounder, banned: false, muted: false, inventory: [], ownedUsernames: []
+        username: u, name: u, phone: isFounder ? '+888 0404 0888' : rand7999(),
+        stars: 0, grams: 0, hasPremium: isFounder, verified: isFounder, isFounder, gifts: [], ownedUsernames: []
       };
       state.users[u] = { ...state.me };
-      document.getElementById('authModal').classList.add('hidden');
-      burst(); await persist(); render();
-    };
-    document.getElementById('adminLoginBtn').onclick = async () => {
-      if (document.getElementById('adminKey').value.trim() !== ADMIN_CODE) return shakeAuth('Неверный ключ!');
-      state.me = { ...state.users.kid_offical, isFounder: true, verified: true, hasPremium: true };
-      document.getElementById('authModal').classList.add('hidden');
-      burst(); await persist(); render();
+      document.getElementById('authScreen').classList.add('hidden');
+      save(); render();
     };
 
-    function topUp(type, amt) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      state.me[type] = (state.me[type] || 0) + amt;
-      state.tx.unshift({ text: `Пополнение +${amt} ${type === 'grams' ? '💎' : '⭐'}` });
-      burst(); persist(); render();
-    }
-    function openTransfer(type) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      state.transferCurrency = type;
-      document.getElementById('transferTitle').textContent = `Перевод ${type === 'grams' ? '💎 GRAM' : '⭐ STARS'} по номеру`;
-      document.getElementById('transferModal').classList.remove('hidden');
-    }
-    document.getElementById('closeTransferBtn').onclick = () => document.getElementById('transferModal').classList.add('hidden');
-    document.getElementById('confirmTransferBtn').onclick = async () => {
-      const target = findUserByHandleOrPhone(document.getElementById('transferTarget').value);
-      const amt = Math.max(1, Number(document.getElementById('transferAmount').value || 0));
-      const cur = state.transferCurrency;
-      if (!target) return alert('Номер или @username не найден');
-      if ((state.me[cur] || 0) < amt) return alert('Недостаточно средств');
-      state.me[cur] -= amt;
-      target[cur] = (target[cur] || 0) + amt;
-      state.tx.unshift({ text: `Перевод ${amt} ${cur === 'grams' ? '💎' : '⭐'} -> ${target.phone} (@${target.username})` });
-      document.getElementById('transferModal').classList.add('hidden');
-      burst(); await persist(); render();
-    };
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.nav = b.dataset.nav; save(); render(); });
+    document.querySelectorAll('.shop-cat').forEach(b => b.onclick = () => { state.shopCat = b.dataset.cat; render(); });
+    document.getElementById('giftModelSelect').onchange = renderGifts;
+    document.getElementById('giftPatternSelect').onchange = renderGifts;
+    document.getElementById('searchChatsInput').oninput = e => { state.search = e.target.value; renderChats(); };
 
-    document.getElementById('sendPremiumBtn').onclick = async () => {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
+    document.getElementById('sendMsgBtn').onclick = () => {
+      if (!state.me) return document.getElementById('authScreen').classList.remove('hidden');
+      const inp = document.getElementById('msgInput'); const t = inp.value.trim(); if (!t) return;
+      state.threads[state.activeThread] = [...(state.threads[state.activeThread] || []), { sender: norm(state.me.username), text: t }];
+      inp.value = ''; save(); renderChats();
+    };
+    document.getElementById('buyPremiumBtn').onclick = () => {
+      if (!state.me) return document.getElementById('authScreen').classList.remove('hidden');
       if (state.me.stars < 1000) return alert('Нужно 1000 ⭐');
       state.me.stars = state.me.stars - 1000 + 500;
-      const to = findUserByHandleOrPhone(document.getElementById('giftPremTo').value) || state.me;
-      to.hasPremium = true;
-      if (norm(to.username) === norm(state.me.username)) state.me.hasPremium = true;
-      burst(); await persist(); render();
+      state.me.hasPremium = true;
+      screenBoom(); save(); render();
     };
-
-    document.getElementById('avatarFile').onchange = e => {
-      const f = e.target.files?.[0]; if (!f || !state.me) return;
-      const r = new FileReader();
-      r.onload = async () => { state.me.avatar = r.result; await persist(); renderProfile(); };
-      r.readAsDataURL(f);
+    document.getElementById('giftPremBtn').onclick = () => {
+      if (!state.me || state.me.stars < 1000) return alert('Нужно 1000 ⭐');
+      const h = norm(document.getElementById('premTargetInput').value); if (!h) return;
+      state.me.stars -= 1000;
+      state.users[h] = state.users[h] || { username: h, name: h, phone: rand7999(), stars: 0, grams: 0, gifts: [] };
+      state.users[h].hasPremium = true;
+      screenBoom(); save(); render();
     };
-    document.getElementById('themeSelect').onchange = async e => { state.theme = e.target.value; await persist(); render(); };
-    document.getElementById('saveProfileBtn').onclick = async () => {
-      if (!state.me) return;
-      state.me.name = document.getElementById('editName').value.trim() || state.me.username;
-      state.me.bio = document.getElementById('editBio').value.trim();
-      await persist(); render();
-    };
-
-    document.getElementById('publishPostBtn').onclick = async () => {
-      const inp = document.getElementById('channelInput'); const t = inp.value.trim(); if (!t) return;
-      state.posts.unshift({ id: 'p_' + Date.now(), author: norm(state.me.username), text: t, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
-      inp.value = ''; await persist(); renderChannel();
-    };
-
-    document.getElementById('closeUserModalBtn').onclick = () => document.getElementById('userModal').classList.add('hidden');
-    document.getElementById('sendGiftFromProfileBtn').onclick = async () => {
-      const u = state.users[state.modalUser]; if (!u || !state.me) return;
-      const gid = norm(document.getElementById('giftUserInput').value) || 'tree';
-      const meta = GIFTS.find(g => g[0] === gid) || GIFTS[0];
-      if (state.me.stars < meta[2]) return alert('Не хватает звёзд');
-      state.me.stars -= meta[2];
-      u.inventory = [...(u.inventory || []), { id: meta[0], title: meta[1], colorName: 'gold', bg: 'linear-gradient(145deg,#6e430b,#241504)' }];
-      burst(); await persist(); openUser(u.username); renderProfile();
-    };
-
-    function admGet() {
-      const u = findUserByHandleOrPhone(document.getElementById('admTarget').value);
-      if (!u) document.getElementById('admStatus').textContent = 'Аккаунт не найден';
-      return u;
-    }
-    document.getElementById('admGrantBtn').onclick = async () => {
-      const u = admGet(); if (!u) return;
+    document.getElementById('admGrantBtn').onclick = () => {
+      const h = norm(document.getElementById('admUser').value); if (!h) return;
+      const u = state.users[h] || { username: h, name: h, phone: rand7999(), stars: 0, grams: 0, gifts: [] };
       u.stars += Number(document.getElementById('admStars').value || 0);
       u.grams += Number(document.getElementById('admGrams').value || 0);
-      if (norm(u.username) === norm(state.me.username)) { state.me.stars = u.stars; state.me.grams = u.grams; }
-      document.getElementById('admStatus').textContent = `Выдано @${u.username}`;
-      await persist(); render();
+      state.users[h] = u;
+      if (norm(state.me.username) === h) { state.me.stars = u.stars; state.me.grams = u.grams; }
+      document.getElementById('admNote').textContent = `Выдано @${h}`;
+      save(); render();
     };
-    document.getElementById('admBanBtn').onclick = async () => { const u = admGet(); if (!u) return; u.banned = !u.banned; document.getElementById('admStatus').textContent = `Бан @${u.username}: ${u.banned}`; await persist(); };
-    document.getElementById('admMuteBtn').onclick = async () => { const u = admGet(); if (!u) return; u.muted = !u.muted; document.getElementById('admStatus').textContent = `Мут @${u.username}: ${u.muted}`; await persist(); };
-    document.getElementById('admVerifyBtn').onclick = async () => { const u = admGet(); if (!u) return; u.verified = !u.verified; document.getElementById('admStatus').textContent = `Галочка @${u.username}: ${u.verified}`; await persist(); render(); };
-    document.getElementById('admDeleteBtn').onclick = async () => {
-      const u = admGet(); if (!u) return;
-      const h = norm(u.username);
-      if (h === 'kid_offical') return alert('Основателя удалить нельзя');
-      delete state.users[h];
-      document.getElementById('admStatus').textContent = `Аккаунт @${h} удалён`;
-      await persist(); render();
-    };
-    document.getElementById('admLogsBtn').onclick = () => {
-      const q = norm(document.getElementById('admLogQuery').value);
-      const hits = [
-        ...state.posts.filter(p => !q || norm(p.author).includes(q) || p.text.toLowerCase().includes(q)).map(p => `Пост @${p.author}: ${p.text}`),
-        ...state.tx.filter(t => !q || t.text.toLowerCase().includes(q)).map(t => `TX: ${t.text}`)
-      ];
-      document.getElementById('admLogsList').innerHTML = hits.map(x => `<div class="comment">${esc(x)}</div>`).join('') || '<div class="muted">Логи пусты</div>';
-    };
-
     document.getElementById('callBtn').onclick = () => {
-      const who = document.getElementById('callTarget').value.trim() || '@kid_offical';
+      const who = norm(document.getElementById('callTarget').value) || 'kid_offical';
       state.calls.unshift({ who, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
-      persist(); renderCalls();
+      save(); renderCalls();
     };
 
     render();
-    if (!state.me) document.getElementById('authModal').classList.remove('hidden');
+    if (!state.me) document.getElementById('authScreen').classList.remove('hidden');
   </script>
 </body>
 </html>
