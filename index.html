@@ -3,181 +3,117 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>PluseChat 2027 — New Year</title>
+  <title>PluseChat 2027</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1422;
-      --panel: #122033;
-      --card: #192b42;
-      --text: #f3f8ff;
-      --muted: #8ea3be;
-      --accent: #3390ec;
-      --accent2: #58b9ff;
-      --gold: #f5b82e;
-      --danger: #ef4444;
+      --bg: #0c1522; --panel: #152234; --card: #1d2e45;
+      --text: #f4f8ff; --muted: #8ea3be; --accent: #3390ec;
       --border: rgba(255,255,255,.09);
-      --chat-bg: radial-gradient(circle at 50% -10%, #1d3b5c 0%, #0d1828 62%, #08101b 100%);
     }
-    body[data-theme="midnight"] {
-      --bg: #070b14; --panel: #0d1424; --card: #152038;
-      --chat-bg: radial-gradient(circle at 50% 0%, #1a2d52 0%, #070b14 75%);
-    }
-    body[data-theme="ny_gold"] {
-      --bg: #121018; --panel: #1c1826; --card: #282236; --accent: #eab308;
-      --chat-bg: radial-gradient(circle at 50% 0%, #3a2a16 0%, #121018 72%);
-    }
-    body[data-wall="snow"] {
-      --chat-bg:
-        radial-gradient(2px 2px at 12% 18%, rgba(255,255,255,.55), transparent),
-        radial-gradient(3px 3px at 34% 62%, rgba(255,255,255,.35), transparent),
-        radial-gradient(2px 2px at 72% 28%, rgba(255,255,255,.5), transparent),
-        radial-gradient(3px 3px at 88% 76%, rgba(255,255,255,.35), transparent),
-        linear-gradient(180deg, #132842 0%, #0b1422 100%);
-    }
-    body[data-wall="aurora"] {
-      --chat-bg:
-        radial-gradient(circle at 20% 15%, rgba(45,212,191,.24), transparent 45%),
-        radial-gradient(circle at 80% 25%, rgba(59,130,246,.26), transparent 45%),
-        linear-gradient(180deg, #0d1b2d 0%, #070d17 100%);
-    }
-
     * { box-sizing: border-box; }
     body {
       margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column;
-      padding-bottom: 78px;
+      background: radial-gradient(circle at 50% -10%, #1d3b5c 0%, var(--bg) 68%);
+      color: var(--text); min-height: 100dvh; padding-bottom: 82px;
     }
     header {
-      position: sticky; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; padding: 11px 14px; background: rgba(18,32,51,.92); backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; padding: 11px 14px; background: rgba(21,34,52,.92); backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
     }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
-    .pill {
-      font-size: 12px; padding: 4px 9px; border-radius: 999px;
-      background: rgba(255,255,255,.08); border: 1px solid var(--border); white-space: nowrap;
+    .pill { font-size: 12px; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--border); }
+    .tg-check {
+      display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px;
+      border-radius: 50%; background: #3390ec; color: #fff; font-size: 11px; font-weight: 900; vertical-align: middle;
     }
-    .badge-founder {
-      background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff;
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
-    }
-    .badge-prem {
-      background: linear-gradient(135deg, #3390ec, #a855f7); color: #fff;
-      font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    .prem-tag {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; background: linear-gradient(135deg, #3390ec, #a855f7); color: #fff;
     }
     button, input, select {
       font: inherit; color: var(--text); background: var(--card);
       border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px;
     }
-    button { cursor: pointer; font-weight: 600; transition: transform .12s ease; }
-    button:active { transform: scale(.97); }
-    button.primary { background: linear-gradient(135deg, var(--accent), #5b6ef5); border: 0; color: #fff; }
-    button.danger { background: rgba(239,68,68,.22); border-color: rgba(239,68,68,.5); }
-    button:disabled { opacity: .45; cursor: not-allowed; }
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: linear-gradient(135deg, #3390ec, #5b6ef5); border: 0; color: #fff; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .muted { color: var(--muted); font-size: 13px; }
+    main { max-width: 960px; margin: 0 auto; padding: 12px; display: grid; gap: 12px; }
 
-    main { flex: 1; padding: 12px; max-width: 1020px; width: 100%; margin: 0 auto; display: grid; gap: 12px; }
-    .seg {
-      display: grid; grid-template-columns: 1fr 1fr; background: var(--panel); padding: 4px;
-      border-radius: 14px; border: 1px solid var(--border); gap: 4px;
+    .post-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+      padding: 13px; display: grid; gap: 10px;
     }
-    .seg button { background: transparent; border: 0; color: var(--muted); padding: 8px; border-radius: 10px; }
-    .seg button.active { background: var(--card); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.25); }
-
-    .chat-list { display: grid; gap: 6px; }
-    .chat-item {
-      display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px;
-      background: rgba(18,32,51,.78); border: 1px solid var(--border); cursor: pointer;
-    }
-    .chat-item.active { border-color: var(--accent); background: rgba(51,144,236,.16); }
+    .post-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .avatar {
-      width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-weight: 800; font-size: 18px; background: linear-gradient(135deg, var(--accent), #8b5cf6); flex-shrink: 0;
+      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+      background: linear-gradient(135deg, #3390ec, #7c5cff); flex-shrink: 0; overflow: hidden;
     }
-    .chat-meta { flex: 1; min-width: 0; }
-    .chat-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .chat-preview { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .unread {
-      background: var(--accent); color: #fff; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 999px; min-width: 22px; text-align: center;
-    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .reactions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .react-btn { padding: 4px 10px; border-radius: 999px; font-size: 12px; background: rgba(255,255,255,.07); }
+    .react-btn.active { background: rgba(51,144,236,.28); border-color: #3390ec; }
+    .comments { display: grid; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .comment { font-size: 13px; background: rgba(255,255,255,.04); padding: 7px 10px; border-radius: 11px; }
 
-    .chat-box {
-      background: var(--chat-bg); border: 1px solid var(--border); border-radius: 18px;
-      padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .msgs { display: flex; flex-direction: column; gap: 8px; max-height: 40dvh; overflow-y: auto; }
-    .msg { padding: 9px 12px; border-radius: 14px; background: rgba(18,32,51,.92); border: 1px solid var(--border); }
-    .msg .meta { font-size: 12px; color: var(--muted); margin-bottom: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-    .link-user { color: #67b7ff; cursor: pointer; font-weight: 700; }
+    .sticker-bar { display: flex; gap: 6px; overflow-x: auto; padding: 4px 0; }
+    .sticker-btn { padding: 6px 10px; font-size: 22px; background: rgba(255,255,255,.05); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(166px, 1fr)); gap: 10px; }
     .card {
       background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
       padding: 11px; display: flex; flex-direction: column; gap: 8px;
     }
     .gift-stage {
-      position: relative; height: 118px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; border: 1px solid rgba(255,255,255,.14); cursor: pointer;
+      height: 112px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid rgba(255,255,255,.14); cursor: pointer;
     }
-    .gift-stage.default { background: linear-gradient(145deg, #244061, #132236); }
-    .gift-stage.snow { background: linear-gradient(145deg, #2b6cb0, #163a5f); }
-    .gift-stage.gold { background: linear-gradient(145deg, #8a5a0a, #3d2604); }
-    .gift-stage.crimson { background: linear-gradient(145deg, #8f1d2c, #3b0b13); }
-    .gift-stage.jade { background: linear-gradient(145deg, #176b56, #0b2e26); }
-    .gift-stage.obsidian { background: linear-gradient(145deg, #1c2230, #07090e); }
-    .gift-stage.pat-snow::before {
-      content: "❄  ✦  ❄  ✦  ❄  ✦  ❄  ✦"; position: absolute; inset: 8px; font-size: 12px;
-      letter-spacing: 8px; color: rgba(255,255,255,.28); word-wrap: break-word; pointer-events: none;
+    .anim-float svg { animation: floatG 2.8s ease-in-out infinite; }
+    @keyframes floatG { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+    .menu-list { display: grid; gap: 6px; }
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); cursor: pointer;
     }
-    .gift-stage.pat-stars::before {
-      content: "★  ✧  ★  ✧  ★  ✧  ★  ✧"; position: absolute; inset: 8px; font-size: 12px;
-      letter-spacing: 8px; color: rgba(255,220,130,.28); word-wrap: break-word; pointer-events: none;
-    }
-    .anim-float svg { animation: floatGift 2.8s ease-in-out infinite; }
-    .anim-pulse svg { animation: pulseGift 1.8s ease-in-out infinite; }
-    .anim-tilt svg { animation: tiltGift 2.6s ease-in-out infinite; }
-    @keyframes floatGift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-    @keyframes pulseGift { 0%,100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-    @keyframes tiltGift { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
 
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
       display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      background: rgba(18,32,51,.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
+      background: rgba(21,34,52,.95); backdrop-filter: blur(18px); border-top: 1px solid var(--border);
     }
-    .nav-btn {
-      position: relative; background: transparent; border: 0; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; font-size: 11px;
-    }
+    .nav-btn { background: transparent; border: 0; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; padding: 6px 4px; }
     .nav-btn.active { color: #5eb3ff; }
-    .nav-badge {
-      position: absolute; top: 1px; right: 18%; background: var(--accent); color: #fff;
-      font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
-    }
 
     .overlay {
-      position: fixed; inset: 0; z-index: 70; background: rgba(4,9,18,.82); backdrop-filter: blur(10px);
+      position: fixed; inset: 0; z-index: 70; background: rgba(4,9,18,.84); backdrop-filter: blur(10px);
       display: flex; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
     }
     .modal {
       background: var(--panel); border: 1px solid var(--border); border-radius: 22px;
-      padding: 18px; max-width: 460px; width: 100%; display: grid; gap: 10px;
+      padding: 18px; max-width: 440px; width: 100%; display: grid; gap: 10px;
     }
-    .hidden { display: none !important; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .spec-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .spec-table td { padding: 7px 6px; border-top: 1px solid var(--border); }
-    .spec-table td:last-child { text-align: right; font-weight: 700; }
-    .celebration-hero { display: flex; justify-content: center; animation: pulseGift 1.1s ease-in-out infinite; }
+    .shake { animation: shakeX .36s ease; border-color: #ef4444 !important; }
+    @keyframes shakeX {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .err-text { color: #f87171; font-size: 13px; font-weight: 600; }
   </style>
 </head>
-<body data-theme="tg" data-wall="snow">
+<body>
   <header>
     <div class="brand">
-      <span>🎄 PluseChat 2027</span>
+      <span>PluseChat</span>
+      <span class="tg-check">✓</span>
       <span id="cloudStatus" class="pill">Локально</span>
     </div>
     <div class="row">
@@ -189,242 +125,168 @@
   <main>
     <!-- 1. МАГАЗИН (3 категории: Подарки / Юзернеймы / Номера +888) -->
     <section id="screen-shop" class="hidden">
-      <div class="seg" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
-        <button class="shop-cat active" data-cat="gifts">Подарки</button>
+      <div class="row" style="margin-bottom:10px">
+        <button class="shop-cat primary" data-cat="gifts">Подарки</button>
         <button class="shop-cat" data-cat="usernames">Юзернеймы</button>
         <button class="shop-cat" data-cat="numbers">Номера +888</button>
       </div>
-
       <div id="shop-gifts">
         <div class="card" style="margin-bottom:10px">
           <div class="row">
-            <select id="giftModelSelect">
-              <option value="snow">Цвет: Новогодний лёд</option>
-              <option value="gold">Цвет: Золото 2027</option>
-              <option value="crimson">Цвет: Рубин</option>
-              <option value="jade">Цвет: Изумруд</option>
-              <option value="obsidian">Цвет: Ночь</option>
-              <option value="default">Цвет: Классика</option>
+            <select id="giftTintSelect">
+              <option value="#193454">Лёд</option>
+              <option value="#5a3b0c">Золото</option>
+              <option value="#5f1826">Рубин</option>
+              <option value="#14493b">Изумруд</option>
+              <option value="#2c1d52">Неон</option>
+              <option value="#121620">Ночь</option>
             </select>
-            <select id="giftPatternSelect">
-              <option value="pat-snow">Узор: Снежинки</option>
-              <option value="pat-stars">Узор: Звёзды</option>
-            </select>
-            <input id="giftRecipientInput" placeholder="Кому (@username, пусто = себе)" style="flex:1" />
+            <input id="giftToInput" placeholder="Кому (@username, пусто = себе)" style="flex:1" />
           </div>
         </div>
         <div id="giftsGrid" class="grid"></div>
       </div>
-
-      <div id="shop-usernames" class="hidden">
-        <div id="usernamesGrid" class="grid"></div>
-      </div>
-
-      <div id="shop-numbers" class="hidden">
-        <div class="card" style="margin-bottom:10px">
-          <strong>Коллекционные номера +888</strong>
-          <div class="muted">Покупка только за Граммы (💎). Доступно 60 номеров.</div>
-        </div>
-        <div id="numbersGrid" class="grid"></div>
-      </div>
+      <div id="shop-usernames" class="hidden"><div id="usernamesGrid" class="grid"></div></div>
+      <div id="shop-numbers" class="hidden"><div id="numbersGrid" class="grid"></div></div>
     </section>
 
-    <!-- 2. ЧАТЫ (Все / Канал PluseChat) -->
-    <section id="screen-chats">
-      <div class="seg" style="margin-bottom:10px">
-        <button id="segAllBtn" class="active">Все чаты</button>
-        <button id="segChannelBtn">Канал PluseChat ✔️</button>
-      </div>
-
-      <div id="chatsListPane">
-        <div class="row" style="margin-bottom:10px">
-          <input id="dmTargetInput" placeholder="Новый ЛС (@username)" style="flex:1" />
-          <button id="openDmBtn" class="primary">Написать</button>
-          <button id="syncBtn">Синхр.</button>
-        </div>
-        <div id="chatThreadsList" class="chat-list" style="margin-bottom:12px"></div>
-
-        <div class="chat-box">
-          <div class="row" style="justify-content:space-between">
-            <strong id="activeThreadTitle">#general</strong>
-            <span class="pill">2027</span>
-          </div>
-          <div id="messagesList" class="msgs"></div>
+    <!-- 2. КАНАЛ PluseChat (оставлен только канал + комментарии и стикеры) -->
+    <section id="screen-channel">
+      <div class="post-card">
+        <div class="post-head">
           <div class="row">
-            <input id="messageInput" placeholder="Сообщение..." style="flex:1" />
-            <button id="sendBtn" class="primary">Отправить</button>
+            <div class="avatar">P</div>
+            <div>
+              <strong>PluseChat Official <span class="tg-check">✓</span></strong>
+              <div class="muted">Основатель: <span style="color:#5eb3ff;cursor:pointer" onclick="openUser('kid_offical')">@kid_offical</span> · <span style="color:#5eb3ff;cursor:pointer" onclick="openUser('kid')">@kid</span></div>
+            </div>
           </div>
+          <span class="pill">Канал</span>
         </div>
-
-        <h4 style="margin:14px 0 6px">Люди PluseChat</h4>
-        <div id="peopleList" class="chat-list"></div>
+        <div id="channelComposer" class="row hidden">
+          <input id="channelInput" placeholder="Новый пост в канал PluseChat..." style="flex:1" />
+          <button id="publishPostBtn" class="primary">Опубликовать</button>
+        </div>
+        <div class="sticker-bar" id="stickerBar"></div>
       </div>
-
-      <div id="channelPane" class="chat-box hidden">
-        <div class="row" style="justify-content:space-between">
-          <div>
-            <strong>PluseChat Official ✔️</strong>
-            <div class="muted">Основатель: @kid_offical</div>
-          </div>
-          <span class="badge-founder">Основатель</span>
-        </div>
-        <div id="channelPostsList" class="msgs"></div>
-        <div id="channelAdminComposer" class="row hidden">
-          <input id="channelInput" placeholder="Новогодний пост в канал..." style="flex:1" />
-          <button id="publishChannelBtn" class="primary">Опубликовать</button>
-        </div>
-      </div>
+      <div id="channelFeed" style="display:grid;gap:10px"></div>
     </section>
 
-    <!-- 3. ПРОФИЛЬ (как в TG + настройки, темы, фоны, анимации, админка) -->
+    <!-- 3. ПРОФИЛЬ (в стиле TG скриншотов) -->
     <section id="screen-profile" class="hidden">
-      <div class="card">
-        <div id="profileCardHeader" class="row"></div>
+      <div class="post-card" style="text-align:center;justify-items:center">
+        <div id="myAvatarBox" class="avatar" style="width:88px;height:88px;font-size:36px"></div>
+        <div id="myTitleLine" style="font-size:22px;font-weight:800"></div>
+        <div id="mySubLine" class="muted"></div>
         <div class="row">
-          <input id="profileNameInput" placeholder="Имя" style="flex:1" />
-          <input id="profileAvatarInput" placeholder="Аватар (эмодзи)" style="max-width:140px" />
+          <label class="pill" style="cursor:pointer">
+            Изменить фотографию
+            <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="buyPremiumBtn" class="primary">PlusePremium (+500 ⭐)</button>
         </div>
-        <input id="profileBioInput" placeholder="О себе..." />
-        <div class="row">
-          <button id="saveProfileBtn" class="primary">Сохранить</button>
-          <button id="buyPremiumBtn">PlusePremium (1000 ⭐)</button>
-        </div>
+      </div>
+
+      <div class="menu-list" style="margin-top:10px">
+        <div class="menu-row" onclick="openUser('kid_offical')"><span>👑 Основатель @kid_offical <span class="tg-check">✓</span></span><span class="muted">ЛС / Профиль ›</span></div>
+        <div class="menu-row" onclick="openUser('kid')"><span>⚡ Аккаунт @kid</span><span class="muted">ЛС / Профиль ›</span></div>
+        <div class="menu-row" id="togglePaidDmRow"><span>✉️ Платные сообщения в ЛС</span><span id="paidDmState" class="pill">Выкл</span></div>
       </div>
 
       <div class="card" style="margin-top:10px">
-        <strong>Оформление и фон</strong>
-        <div class="row">
-          <select id="themeSelect">
-            <option value="tg">Тема: Telegram Зима</option>
-            <option value="midnight">Тема: Полночь</option>
-            <option value="ny_gold">Тема: Золотой НГ</option>
-          </select>
-          <select id="wallSelect">
-            <option value="snow">Фон: Снежинки</option>
-            <option value="aurora">Фон: Аврора</option>
-          </select>
-        </div>
-        <strong>Маркет анимаций</strong>
-        <div id="animMarketGrid" class="grid"></div>
+        <strong>Настройки профиля</strong>
+        <input id="editNameInput" placeholder="Имя" />
+        <input id="editBioInput" placeholder="О себе..." />
+        <button id="saveProfileBtn" class="primary">Сохранить</button>
       </div>
 
       <div class="card" style="margin-top:10px">
         <strong>Мои подарки</strong>
-        <div id="inventoryGrid" class="grid"></div>
+        <div id="myInventoryGrid" class="grid"></div>
       </div>
 
-      <div id="adminPanelCard" class="card hidden" style="margin-top:10px">
-        <h3>Админ-панель основателя (@kid_offical)</h3>
+      <div id="adminCard" class="card hidden" style="margin-top:10px">
+        <strong>Админ-панель (@kid_offical)</strong>
         <div class="row">
-          <input id="adminTarget" placeholder="@username" />
-          <input id="adminStars" type="number" placeholder="⭐" style="max-width:95px" />
-          <input id="adminGrams" type="number" placeholder="💎" style="max-width:95px" />
-          <button id="grantCurrencyBtn" class="primary">Выдать</button>
+          <input id="admUser" placeholder="@username" />
+          <input id="admStars" type="number" placeholder="⭐" style="max-width:95px" />
+          <input id="admGrams" type="number" placeholder="💎" style="max-width:95px" />
+          <button id="admGrantBtn" class="primary">Выдать</button>
         </div>
-        <div class="row">
-          <select id="adminGiftSelect"></select>
-          <button id="grantGiftBtn">Подарок</button>
-          <button id="toggleVerifyBtn">Галочка</button>
-          <button id="toggleBanBtn" class="danger">Бан</button>
-        </div>
-        <div id="adminLog" class="muted"></div>
-        <div class="row">
-          <input id="logUserInput" placeholder="Поиск логов по @username" style="flex:1" />
-          <button id="searchLogsBtn" class="primary">Найти</button>
-        </div>
-        <div id="userLogsList" class="msgs"></div>
+        <div id="admLog" class="muted"></div>
       </div>
     </section>
 
     <!-- 4. ЗВОНКИ -->
     <section id="screen-calls" class="hidden">
-      <div class="card">
-        <h3>Звонки PluseChat</h3>
+      <div class="post-card">
+        <strong>Звонки PluseChat</strong>
         <div class="row">
-          <input id="callTargetInput" placeholder="@username для звонка" style="flex:1" />
-          <button id="startAudioCallBtn" class="primary">Аудио</button>
-          <button id="startVideoCallBtn">Видео</button>
+          <input id="callUserInput" placeholder="@username (например, kid_offical)" style="flex:1" />
+          <button id="callAudioBtn" class="primary">Аудио</button>
+          <button id="callVideoBtn">Видео</button>
         </div>
-        <div id="activeCallBanner" class="muted">Нет активного звонка</div>
+        <div id="callStatus" class="muted">Готов к вызову</div>
+        <div id="callHistory" class="menu-list"></div>
       </div>
-      <div id="callsHistoryList" class="chat-list" style="margin-top:10px"></div>
     </section>
   </main>
 
-  <!-- Нижняя панель 4 иконки (как в TG)[cite: 9] -->
+  <!-- Нижняя панель 4 иконки -->
   <nav class="bottom-nav">
-    <button class="nav-btn" data-nav="shop">
-      <span>🛍️</span><span>Магазин</span>
-    </button>
-    <button class="nav-btn active" data-nav="chats">
-      <span id="chatsBadge" class="nav-badge">2</span>
-      <span>💬</span><span>Чаты</span>
-    </button>
-    <button class="nav-btn" data-nav="profile">
-      <span>👤</span><span>Профиль</span>
-    </button>
-    <button class="nav-btn" data-nav="calls">
-      <span>📞</span><span>Звонки</span>
-    </button>
+    <button class="nav-btn" data-nav="shop"><span>🛍️</span><span>Магазин</span></button>
+    <button class="nav-btn active" data-nav="channel"><span>📢</span><span>Канал</span></button>
+    <button class="nav-btn" data-nav="profile"><span>👤</span><span>Профиль</span></button>
+    <button class="nav-btn" data-nav="calls"><span>📞</span><span>Звонки</span></button>
   </nav>
 
-  <!-- Регистрация / Вход + отдельный вход админа -->
+  <!-- Регистрация по почте -> код -> ник + отдельный вход админа -->
   <div id="authModal" class="overlay hidden">
-    <div class="modal">
-      <h3>Регистрация в PluseChat 2027</h3>
-      <div class="seg">
-        <button id="modeRegBtn" class="active">Аккаунт</button>
-        <button id="modeAdminBtn">Вход админа</button>
+    <div id="authBox" class="modal">
+      <h3>Вход в PluseChat 2027</h3>
+      <div class="row">
+        <button id="tabMailAuth" class="primary" style="flex:1">Почта и код</button>
+        <button id="tabAdminAuth" style="flex:1">Вход админа</button>
       </div>
-      <div id="regFields" style="display:grid;gap:8px">
-        <input id="authUsername" placeholder="@username" />
-        <input id="authName" placeholder="Ваше имя" />
-        <input id="authAvatar" placeholder="Аватар-эмодзи (например, 🎅)" />
+
+      <div id="mailStep1" style="display:grid;gap:8px">
+        <input id="authEmail" type="email" placeholder="Введите почту (например, name@mail.ru)" />
+        <button id="sendCodeBtn" class="primary">Получить код</button>
       </div>
-      <div id="adminFields" class="hidden" style="display:grid;gap:8px">
+
+      <div id="mailStep2" class="hidden" style="display:grid;gap:8px">
+        <div id="codeHint" class="pill"></div>
+        <input id="authCode" placeholder="Введите код из письма" />
+        <button id="verifyCodeBtn" class="primary">Подтвердить код</button>
+      </div>
+
+      <div id="mailStep3" class="hidden" style="display:grid;gap:8px">
+        <div class="muted">Выберите ник. Номер будет сгенерирован автоматически в формате <strong>+7 999 ...</strong></div>
+        <input id="authNick" placeholder="Выберите ник (например, kid)" />
+        <input id="authDisplayName" placeholder="Ваше имя" />
+        <button id="finishRegBtn" class="primary">Создать аккаунт</button>
+      </div>
+
+      <div id="adminStep" class="hidden" style="display:grid;gap:8px">
         <input id="adminKeyInput" type="password" placeholder="Ключ основателя (201567)" />
-        <div class="muted">Вход сразу за @kid_offical со статусом Основатель.</div>
+        <button id="loginAdminBtn" class="primary">Войти как @kid_offical</button>
       </div>
-      <div class="row">
-        <button id="loginBtn" class="primary" style="flex:1">Войти</button>
-        <button id="closeAuthBtn">Закрыть</button>
-      </div>
+
+      <div id="authErr" class="err-text"></div>
+      <button id="closeAuthBtn">Закрыть</button>
     </div>
   </div>
 
-  <!-- Карточка подарка -->
-  <div id="giftModal" class="overlay hidden">
-    <div class="modal">
-      <div id="giftModalHero" class="gift-stage snow" style="height:160px"></div>
-      <h3 id="giftModalTitle" style="margin:0"></h3>
-      <table class="spec-table">
-        <tr><td>Владелец</td><td id="giftModalOwner"></td></tr>
-        <tr><td>Цвет / Модель</td><td id="giftModalModel"></td></tr>
-        <tr><td>Узор</td><td id="giftModalPattern"></td></tr>
-        <tr><td>Серия</td><td id="giftModalSerial"></td></tr>
-      </table>
-      <div class="row">
-        <button id="giftModalBuyBtn" class="primary" style="flex:1">Купить</button>
-        <button id="closeGiftModalBtn">Закрыть</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Просмотр любого профиля -->
+  <!-- Просмотр пользователя + ЛС с проверкой платных сообщений и PlusePremium -->
   <div id="userModal" class="overlay hidden">
     <div class="modal">
       <div id="userModalBody" style="display:grid;gap:8px"></div>
+      <div class="row">
+        <input id="dmTextInput" placeholder="Написать в ЛС..." style="flex:1" />
+        <button id="sendDmBtn" class="primary">Отправить</button>
+      </div>
+      <div id="dmFeed" class="comments"></div>
       <button id="closeUserModalBtn">Закрыть</button>
-    </div>
-  </div>
-
-  <!-- Анимация покупки -->
-  <div id="celebrationOverlay" class="overlay hidden">
-    <div class="modal" style="text-align:center;max-width:360px">
-      <div id="celebArt" class="celebration-hero"></div>
-      <h3 id="celebTitle" style="margin:0"></h3>
-      <div id="celebSub" class="muted"></div>
-      <button id="closeCelebBtn" class="primary">Готово</button>
     </div>
   </div>
 
@@ -435,459 +297,355 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     const ADMIN_CODE = '201567';
-    const STORAGE_KEY = 'plusechat_2027_ny_v1';
+    const STORAGE_KEY = 'plusechat_2027_mail_v1';
+    const STICKERS = ['🎄','❄️','🎅','🥂','🎇','🧸','💎','👑','🔥','🫶'];
 
-    function giftSvg(kind, size = 64) {
-      const icons = {
-        tree: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><polygon points="32,6 14,30 50,30" fill="#22c55e"/><polygon points="32,20 10,46 54,46" fill="#16a34a"/><rect x="27" y="46" width="10" height="10" rx="2" fill="#92400e"/><circle cx="32" cy="8" r="4" fill="#facc15"/><circle cx="24" cy="34" r="3" fill="#ef4444"/><circle cx="40" cy="38" r="3" fill="#38bdf8"/></svg>`,
-        cap: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M12 36c0-13 9-22 20-22s20 9 20 22H12z" fill="#ef4444"/><rect x="9" y="34" width="46" height="8" rx="4" fill="#f8fafc"/><circle cx="32" cy="13" r="5" fill="#facc15"/></svg>`,
-        box: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><rect x="12" y="24" width="40" height="30" rx="5" fill="#e11d48"/><rect x="9" y="18" width="46" height="9" rx="4" fill="#fb7185"/><rect x="29" y="18" width="6" height="36" fill="#facc15"/><path d="M32 18c-5-8-14-8-14-2s8 4 14 2zm0 0c5-8 14-8 14-2s-8 4-14 2z" fill="#fde047"/></svg>`,
-        crown: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><path d="M10 46L14 20l12 12 6-16 6 16 12-12 4 26H10z" fill="#facc15"/><rect x="10" y="46" width="44" height="7" rx="3" fill="#eab308"/></svg>`,
-        star: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><polygon points="32,7 39,23 57,25 43,37 47,55 32,46 17,55 21,37 7,25 25,23" fill="#fde047"/></svg>`,
-        flake: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" stroke="#bae6fd" stroke-width="4" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="8" y1="32" x2="56" y2="32"/><line x1="15" y1="15" x2="49" y2="49"/><line x1="49" y1="15" x2="15" y2="49"/></svg>`,
-        gem: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><polygon points="18,14 46,14 56,27 32,54 8,27" fill="#38bdf8"/><polygon points="18,14 46,14 32,27" fill="#bae6fd"/></svg>`,
-        dragon: `<svg width="${size}" height="${size}" viewBox="0 0 64 64"><circle cx="32" cy="34" r="20" fill="#a855f7"/><path d="M18 22l-6-10 12 6 8-10 8 10 12-6-6 10" fill="#facc15"/><circle cx="25" cy="32" r="3" fill="#fff"/><circle cx="39" cy="32" r="3" fill="#fff"/></svg>`
+    const GIFTS_META = [
+      ['tree','Ёлка 2027',120,'#16a34a'],['cap','Кепка Мороза',250,'#ef4444'],['crown','Корона Зимы',500,'#facc15'],
+      ['diamond','Алмаз TG',300,'#38bdf8'],['rocket','Ракета НГ',220,'#f97316'],['trophy','Кубок Года',380,'#eab308'],
+      ['ring','Кольцо Лёд',190,'#a5f3fc'],['cake','Торт 2027',140,'#f472b6'],['clock','Часы 23:59',170,'#c084fc'],
+      ['dragon','Дракон Frost',1500,'#8b5cf6'],['vinyl','Винил Зимы',160,'#6366f1'],['cam','Камера Retro',240,'#94a3b8'],
+      ['mic','Микрофон',210,'#fb7185'],['gamepad','Геймпад',280,'#22d3ee'],['sleigh','Сани Санты',420,'#dc2626'],
+      ['bell','Колокольчик',95,'#fbbf24'],['globe','Снежный Шар',310,'#60a5fa'],['key','Ключ VIP',650,'#f59e0b'],
+      ['flame','Огонь 2027',130,'#ef4444'],['pepe','Плюш Пепе',50000,'#4ade80']
+    ];
+
+    function giftSvg(kind, color, size = 64) {
+      const shapes = {
+        tree: `<polygon points="32,6 14,32 50,32" fill="${color}"/><polygon points="32,20 10,48 54,48" fill="${color}" opacity=".85"/><rect x="27" y="48" width="10" height="9" rx="2" fill="#92400e"/>`,
+        cap: `<path d="M12 38c0-14 9-24 20-24s20 10 20 24H12z" fill="${color}"/><rect x="8" y="36" width="48" height="8" rx="4" fill="#f8fafc"/>`,
+        crown: `<path d="M10 46L14 19l12 13 6-17 6 17 12-13 4 27H10z" fill="${color}"/>`,
+        diamond: `<polygon points="18,12 46,12 57,26 32,55 7,26" fill="${color}"/>`,
+        rocket: `<ellipse cx="32" cy="30" rx="11" ry="22" fill="${color}"/><polygon points="21,42 13,52 24,49" fill="#f8fafc"/><polygon points="43,42 51,52 40,49" fill="#f8fafc"/>`,
+        trophy: `<path d="M18 12h28v18a14 14 0 0 1-28 0V12z" fill="${color}"/><rect x="24" y="46" width="16" height="8" rx="2" fill="#e2e8f0"/>`,
+        ring: `<circle cx="32" cy="36" r="15" fill="none" stroke="${color}" stroke-width="6"/><polygon points="32,9 39,17 25,17" fill="#bae6fd"/>`,
+        cake: `<rect x="14" y="28" width="36" height="24" rx="6" fill="${color}"/><rect x="30" y="12" width="4" height="16" fill="#fde047"/>`,
+        clock: `<circle cx="32" cy="34" r="19" fill="${color}"/><line x1="32" y1="34" x2="32" y2="22" stroke="#0b1522" stroke-width="3"/><line x1="32" y1="34" x2="42" y2="38" stroke="#0b1522" stroke-width="3"/>`,
+        dragon: `<circle cx="32" cy="34" r="20" fill="${color}"/><path d="M16 22l-6-11 13 6 9-11 9 11 13-6-6 11" fill="#fde047"/>`
       };
-      return icons[kind] || icons.box;
+      const body = shapes[kind] || `<rect x="14" y="16" width="36" height="36" rx="10" fill="${color}"/>`;
+      return `<svg width="${size}" height="${size}" viewBox="0 0 64 64">${body}</svg>`;
     }
-
-    const GIFT_KINDS = ['tree', 'cap', 'box', 'crown', 'star', 'flake', 'gem', 'dragon'];
-    const CATALOG = Array.from({ length: 44 }, (_, i) => {
-      const names = [
-        'Ёлка 2027','Шапка Мороза','Коробка Чудес','Корона Зимы','Звезда Желаний','Снежинка','Кристалл','Дракон Лёд',
-        'Пряник','Какао','Колокольчик','Леденец','Сани','Олень','Гирлянда','Венок','Сундук','Ракета','Кубок','Винил',
-        'Камера','Наушники','Геймпад','Часы','Эликсир','Комета','Луна','Солнце','Алмаз','Рубин','Сапфир','Изумруд',
-        'Феникс','НЛО','Трон','Медаль','Перо','Ключ','Факел','Маяк','Kid\'s Cap','Плюш Пепе','Снежный Шар','Новогодний ТОП'
-      ];
-      const prices = [50,80,100,250,60,30,140,900,35,45,65,25,210,180,95,110,320,190,260,170,220,240,290,120,90,200,130,150,400,500,550,600,1800,2800,1200,450,700,350,380,410,10000,50000,340,750];
-      return { id: 'g_' + i, title: names[i], kind: GIFT_KINDS[i % GIFT_KINDS.length], price: prices[i] };
-    });
-
-    const RARE_USERNAMES = [
-      'durov','telegram','2027','ny2027','santa','frost','pepe','vip','ton','diamond','king','founder',
-      'snow','aurora','gift','star','ice','gold','neon','club','plus','xmas','zero','lux'
-    ].map((handle, i) => ({ handle, price: 2500 - i * 85 }));
-
-    const COLLECTIBLE_NUMBERS = Array.from({ length: 60 }, (_, i) => {
-      const n = String(i + 1).padStart(4, '0');
-      return { number: `+888 2027 ${n}`, priceGrams: 5000 - i * 65, tier: i < 10 ? 'Genesis' : i < 25 ? 'VIP' : 'NY 2027' };
-    });
 
     function norm(u) { return String(u || '').trim().replace(/^@+/, '').toLowerCase(); }
     function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+    function randomRu7999() {
+      const r = () => String(Math.floor(Math.random() * 1000)).padStart(3, '0');
+      const d = () => String(Math.floor(Math.random() * 10));
+      return `+7 999 ${r()} ${d()}${d()} ${d()}${d()}`;
+    }
 
     function defaultState() {
       return {
-        nav: 'chats', chatSeg: 'all', shopCat: 'gifts',
-        theme: 'tg', wall: 'snow',
-        activeThread: 'general', threads: ['general', 'new-year-2027'],
-        messages: {
-          general: [
-            { id: '1', sender: 'kid_offical', text: 'С наступающим 2027 годом! Забирайте подарки и номера +888.', time: '23:40' },
-            { id: '2', sender: 'elena_ny', text: 'Какой интерфейс пушка, прям как в ТГ!', time: '23:41' }
-          ],
-          'new-year-2027': []
-        },
-        channelPosts: [
-          { id: 'c1', sender: 'kid_offical', text: 'Официальный запуск PluseChat 2027. Основатель — @kid_offical ✔️', time: '23:00' }
+        nav: 'channel', shopCat: 'gifts', me: null, pendingCode: '', pendingEmail: '',
+        activeModalUser: null,
+        posts: [
+          {
+            id: 'p1', author: 'kid_offical', text: 'С Новым 2027 годом! В канале открыты стикеры, подарки и номера +7 999.',
+            sticker: '🎄', time: '22:00', reactions: { '⭐': 14, '🔥': 9, '❤️': 12 },
+            comments: [{ user: 'kid', text: 'Залетел в PluseChat!' }]
+          }
         ],
-        calls: [
-          { id: 'k1', who: 'elena_ny', type: 'Аудио', time: 'Вчера' },
-          { id: 'k2', who: 'frost_vip', type: 'Видео', time: '2 дня назад' }
-        ],
-        me: null,
+        dms: {},
+        calls: [],
         users: {
-          kid_offical: { username: 'kid_offical', name: 'Kid Official', avatar: '👑', bio: 'Основатель PluseChat 2027', stars: 0, grams: 0, hasPremium: true, verified: true, isFounder: true, activeNumber: '+888 2027 0001', inventory: [] },
-          elena_ny: { username: 'elena_ny', name: 'Елена', avatar: '❄️', bio: 'Люблю зимние подарки', stars: 120, grams: 0, hasPremium: true, verified: false, isFounder: false, activeNumber: '', inventory: [] },
-          frost_vip: { username: 'frost_vip', name: 'Frost VIP', avatar: '🧊', bio: 'Коллекционер +888', stars: 300, grams: 500, hasPremium: false, verified: false, isFounder: false, activeNumber: '+888 2027 0007', inventory: [] },
-          santa_2027: { username: 'santa_2027', name: 'Дед Мороз', avatar: '🎅', bio: 'Раздаю настроение', stars: 999, grams: 100, hasPremium: true, verified: true, isFounder: false, activeNumber: '', inventory: [] }
+          kid_offical: { username: 'kid_offical', name: 'Kid Official', avatar: '👑', bio: 'Основатель PluseChat 2027', phone: '+7 999 000 00 01', stars: 9999, grams: 9999, hasPremium: true, verified: true, isFounder: true, paidDm: false, dmPrice: 0, inventory: [] },
+          kid: { username: 'kid', name: 'KID', avatar: '⚡', bio: 'Официальный аккаунт kid', phone: '+7 999 777 20 27', stars: 500, grams: 0, hasPremium: true, verified: true, isFounder: false, paidDm: false, dmPrice: 0, inventory: [] }
         }
       };
     }
 
-    let state = loadState();
-    let authMode = 'reg';
-    let pendingGiftId = null;
-
-    function loadState() {
+    let state = (() => {
       try { return { ...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') }; }
       catch { return defaultState(); }
-    }
-    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    })();
 
-    function playCelebrateSound() {
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const o = ctx.createOscillator();
-        const g = ctx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(580, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.22);
-        g.gain.setValueAtTime(0.12, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(); o.stop(ctx.currentTime + 0.34);
-      } catch {}
-    }
+    function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 
-    function celebrate(svgHtml, title, sub) {
-      document.getElementById('celebArt').innerHTML = svgHtml;
-      document.getElementById('celebTitle').textContent = title;
-      document.getElementById('celebSub').textContent = sub;
-      document.getElementById('celebrationOverlay').classList.remove('hidden');
-      playCelebrateSound();
-    }
-
-    function badges(u) {
-      const b = [];
-      if (u.isFounder || norm(u.username) === 'kid_offical') b.push('<span class="badge-founder">Основатель ✔️</span>');
-      else if (u.verified) b.push('<span class="pill">✔️</span>');
-      if (u.hasPremium) b.push('<span class="badge-prem">Premium</span>');
-      return b.join(' ');
-    }
-
-    async function syncCloud() {
-      saveState();
-      if (!sb || !state.me) return;
-      const h = norm(state.me.username);
-      state.users[h] = { ...state.me };
-      const { error } = await sb.from('profiles').upsert({
-        username: h, display_name: state.me.name, stars: state.me.stars || 0, grams: state.me.grams || 0,
-        has_premium: !!state.me.hasPremium, verified: !!(state.me.verified || state.me.isFounder),
-        state_json: state.me, updated_at: new Date().toISOString()
-      }, { onConflict: 'username' });
-      document.getElementById('cloudStatus').textContent = error ? 'Ошибка RLS' : 'Supabase OK';
+    function shakeAuth(msg) {
+      const box = document.getElementById('authBox');
+      document.getElementById('authErr').textContent = msg;
+      box.classList.remove('shake');
+      void box.offsetWidth;
+      box.classList.add('shake');
     }
 
     function render() {
-      document.body.dataset.theme = state.theme || 'tg';
-      document.body.dataset.wall = state.wall || 'snow';
-      document.getElementById('themeSelect').value = state.theme || 'tg';
-      document.getElementById('wallSelect').value = state.wall || 'snow';
-
-      const me = state.me || { username: 'guest', name: 'Гость', avatar: '👤', stars: 0, grams: 0, inventory: [], ownedAnims: ['anim-float'], activeAnim: 'anim-float' };
-      const isStaff = !!(me.isFounder || norm(me.username) === 'kid_offical');
-      document.getElementById('balancePill').textContent = `${me.stars || 0} ⭐ · ${me.grams || 0} 💎`;
-      document.getElementById('adminPanelCard').classList.toggle('hidden', !isStaff);
-      document.getElementById('channelAdminComposer').classList.toggle('hidden', !isStaff);
+      const me = state.me;
+      const isStaff = !!(me && (me.isFounder || norm(me.username) === 'kid_offical'));
+      document.getElementById('balancePill').textContent = `${me?.stars || 0} ⭐ · ${me?.grams || 0} 💎`;
+      document.getElementById('channelComposer').classList.toggle('hidden', !isStaff);
+      document.getElementById('adminCard').classList.toggle('hidden', !isStaff);
 
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === state.nav));
-      ['shop','chats','profile','calls'].forEach(id => document.getElementById('screen-' + id).classList.toggle('hidden', id !== state.nav));
+      ['shop','channel','profile','calls'].forEach(id => document.getElementById('screen-' + id).classList.toggle('hidden', id !== state.nav));
 
-      document.querySelectorAll('.shop-cat').forEach(b => b.classList.toggle('active', b.dataset.cat === state.shopCat));
+      document.querySelectorAll('.shop-cat').forEach(b => b.classList.toggle('primary', b.dataset.cat === state.shopCat));
       ['gifts','usernames','numbers'].forEach(c => document.getElementById('shop-' + c).classList.toggle('hidden', c !== state.shopCat));
 
-      document.getElementById('segAllBtn').classList.toggle('active', state.chatSeg === 'all');
-      document.getElementById('segChannelBtn').classList.toggle('active', state.chatSeg === 'channel');
-      document.getElementById('chatsListPane').classList.toggle('hidden', state.chatSeg !== 'all');
-      document.getElementById('channelPane').classList.toggle('hidden', state.chatSeg !== 'channel');
-
-      renderShopGifts(); renderUsernames(); renderNumbers(); renderChats(); renderChannel();
-      renderPeople(); renderProfile(); renderCalls(); renderAdmin();
+      renderShop(); renderChannel(); renderProfile(); renderCalls();
     }
 
-    function renderShopGifts() {
-      const model = document.getElementById('giftModelSelect').value;
-      const pat = document.getElementById('giftPatternSelect').value;
-      const anim = state.me?.activeAnim || 'anim-float';
-      document.getElementById('giftsGrid').innerHTML = CATALOG.map(g => `
+    function renderShop() {
+      const tint = document.getElementById('giftTintSelect').value;
+      document.getElementById('giftsGrid').innerHTML = GIFTS_META.map(([id, title, price, col]) => `
         <div class="card">
-          <div class="gift-stage ${model} ${pat} ${anim}" onclick="openGift('${g.id}')">${giftSvg(g.kind, 64)}</div>
-          <strong>${esc(g.title)}</strong>
-          <div class="muted">${g.price} ⭐</div>
-          <button class="primary" onclick="buyGift('${g.id}')">Купить</button>
+          <div class="gift-stage anim-float" style="background:linear-gradient(145deg,${tint},#0d1522)">${giftSvg(id, col, 68)}</div>
+          <strong>${esc(title)}</strong>
+          <div class="muted">${price} ⭐</div>
+          <button class="primary" onclick="buyGift('${id}','${esc(title)}',${price},'${col}')">Купить</button>
         </div>
       `).join('');
-    }
 
-    function openGift(id) {
-      const g = CATALOG.find(x => x.id === id); if (!g) return;
-      pendingGiftId = id;
-      const model = document.getElementById('giftModelSelect').value;
-      const pat = document.getElementById('giftPatternSelect').value;
-      const hero = document.getElementById('giftModalHero');
-      hero.className = `gift-stage ${model} ${pat} ${state.me?.activeAnim || 'anim-float'}`;
-      hero.innerHTML = giftSvg(g.kind, 96);
-      document.getElementById('giftModalTitle').textContent = g.title;
-      document.getElementById('giftModalOwner').textContent = '@' + norm(state.me?.username || 'guest');
-      document.getElementById('giftModalModel').textContent = model;
-      document.getElementById('giftModalPattern').textContent = pat;
-      document.getElementById('giftModalSerial').textContent = '#' + Math.floor(100 + Math.random() * 899);
-      document.getElementById('giftModalBuyBtn').textContent = `Купить за ${g.price} ⭐`;
-      document.getElementById('giftModal').classList.remove('hidden');
-    }
+      const nicks = ['kid','founder','frost','ny2027','vip','santa','star','ice','neon','plus'];
+      const ownedN = meOwned('ownedUsernames');
+      document.getElementById('usernamesGrid').innerHTML = nicks.map((h, i) => {
+        const p = 1200 - i * 80;
+        return `<div class="card"><strong>@${h}</strong><div class="muted">${p} ⭐</div>
+          <button ${ownedN.includes(h) ? 'disabled' : 'class="primary"'} onclick="buyNick('${h}',${p})">${ownedN.includes(h) ? 'Ваш ник' : 'Купить'}</button></div>`;
+      }).join('');
 
-    async function buyGift(id) {
+      const nums = Array.from({ length: 16 }, (_, i) => `+888 2027 ${String(i + 1).padStart(4, '0')}`);
+      document.getElementById('numbersGrid').innerHTML = nums.map((num, i) => {
+        const p = 3000 - i * 120;
+        const active = state.me?.active888 === num;
+        return `<div class="card"><strong>${num}</strong><div class="muted">${p} 💎</div>
+          <button class="${active ? '' : 'primary'}" onclick="buy888('${num}',${p})">${active ? 'Активен' : 'Купить за 💎'}</button></div>`;
+      }).join('');
+    }
+    function meOwned(k) { return state.me?.[k] || []; }
+
+    function buyGift(id, title, price, col) {
       if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      const g = CATALOG.find(x => x.id === id); if (!g) return;
-      if ((state.me.stars || 0) < g.price) return alert('Не хватает звёзд');
-      state.me.stars -= g.price;
-      const model = document.getElementById('giftModelSelect').value;
-      const pat = document.getElementById('giftPatternSelect').value;
-      const rec = norm(document.getElementById('giftRecipientInput').value) || norm(state.me.username);
-      const item = { id: g.id, title: g.title, kind: g.kind, model, pat, serial: '#' + Math.floor(100 + Math.random() * 899) };
-      if (rec === norm(state.me.username)) state.me.inventory.push(item);
-      else {
-        state.users[rec] = state.users[rec] || { username: rec, name: rec, avatar: '🎁', bio: '', inventory: [] };
-        state.users[rec].inventory.push(item);
-      }
-      document.getElementById('giftModal').classList.add('hidden');
-      await syncCloud(); render();
-      celebrate(giftSvg(g.kind, 96), `Подарок: ${g.title}`, `Отправлен @${rec}`);
-    }
-
-    function renderUsernames() {
-      const owned = state.me?.ownedUsernames || [];
-      document.getElementById('usernamesGrid').innerHTML = RARE_USERNAMES.map(u => `
-        <div class="card"><strong>@${u.handle}</strong><div class="muted">${u.price} ⭐</div>
-          <button ${owned.includes(u.handle) ? 'disabled' : 'class="primary"'} onclick="buyUsername('${u.handle}',${u.price})">${owned.includes(u.handle) ? 'Ваш ник' : 'Купить'}</button></div>
-      `).join('');
-    }
-    async function buyUsername(h, price) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      if ((state.me.stars || 0) < price) return alert('Не хватает звёзд');
+      if (state.me.stars < price) return alert('Не хватает звёзд');
       state.me.stars -= price;
-      state.me.ownedUsernames = [...(state.me.ownedUsernames || []), h];
-      state.me.username = h;
-      await syncCloud(); render(); celebrate(giftSvg('crown', 84), 'Ник активирован', '@' + h);
+      const to = norm(document.getElementById('giftToInput').value) || norm(state.me.username);
+      const item = { id, title, col, tint: document.getElementById('giftTintSelect').value };
+      if (to === norm(state.me.username)) state.me.inventory.push(item);
+      else { state.users[to] = state.users[to] || { username: to, name: to, avatar: '🎁', inventory: [] }; state.users[to].inventory.push(item); }
+      save(); render();
     }
-
-    function renderNumbers() {
-      const owned = state.me?.ownedNumbers || [];
-      document.getElementById('numbersGrid').innerHTML = COLLECTIBLE_NUMBERS.map(n => {
-        const isOwned = owned.includes(n.number);
-        const active = state.me?.activeNumber === n.number;
-        return `<div class="card"><div class="muted">${n.tier}</div><strong>${n.number}</strong><div class="muted">${n.priceGrams} 💎</div>
-          <button class="${isOwned ? '' : 'primary'}" onclick="buyNumber('${n.number}',${n.priceGrams})">${active ? 'Активен' : isOwned ? 'Надеть' : 'Купить за 💎'}</button></div>`;
-      }).join('');
+    function buyNick(h, p) {
+      if (!state.me || state.me.stars < p) return alert('Не хватает звёзд');
+      state.me.stars -= p; state.me.ownedUsernames = [...meOwned('ownedUsernames'), h]; state.me.username = h;
+      save(); render();
     }
-    async function buyNumber(num, price) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      const owned = state.me.ownedNumbers || [];
-      if (!owned.includes(num)) {
-        if ((state.me.grams || 0) < price) return alert('Не хватает Граммов (💎)');
-        state.me.grams -= price;
-        state.me.ownedNumbers = [...owned, num];
-      }
-      state.me.activeNumber = num;
-      await syncCloud(); render(); celebrate(giftSvg('gem', 84), 'Номер +888 получен', num);
+    function buy888(num, p) {
+      if (!state.me || state.me.grams < p) return alert('Не хватает Граммов (💎)');
+      state.me.grams -= p; state.me.active888 = num; save(); render();
     }
-
-    function renderChats() {
-      const threads = Array.from(new Set([...state.threads, ...Object.keys(state.messages)]));
-      document.getElementById('chatThreadsList').innerHTML = threads.map(t => {
-        const list = state.messages[t] || [];
-        const last = list[list.length - 1];
-        return `<div class="chat-item ${t === state.activeThread ? 'active' : ''}" onclick="selectThread('${t}')">
-          <div class="avatar">${t.startsWith('dm_') ? '✉️' : '🎄'}</div>
-          <div class="chat-meta">
-            <div class="chat-top"><strong>${esc(t)}</strong><span class="muted">${esc(last?.time || '')}</span></div>
-            <div class="chat-preview">${esc(last ? `@${last.sender}: ${last.text}` : 'Нет сообщений')}</div>
-          </div>
-          <span class="unread">${list.length}</span>
-        </div>`;
-      }).join('');
-      document.getElementById('activeThreadTitle').textContent = state.activeThread;
-      const msgs = state.messages[state.activeThread] || [];
-      document.getElementById('messagesList').innerHTML = msgs.map(m => {
-        const u = state.users[norm(m.sender)] || { username: m.sender };
-        return `<div class="msg"><div class="meta"><span class="link-user" onclick="openUser('${esc(m.sender)}')">@${esc(m.sender)}</span> ${badges(u)} · ${esc(m.time)}</div><div>${esc(m.text)}</div></div>`;
-      }).join('');
-    }
-    function selectThread(t) { state.activeThread = t; renderChats(); }
 
     function renderChannel() {
-      document.getElementById('channelPostsList').innerHTML = (state.channelPosts || []).map(p =>
-        `<div class="msg"><div class="meta"><span class="link-user" onclick="openUser('kid_offical')">@kid_offical</span> <span class="badge-founder">Основатель ✔️</span> · ${esc(p.time)}</div><div>${esc(p.text)}</div></div>`
-      ).join('');
-    }
-
-    function renderPeople() {
-      document.getElementById('peopleList').innerHTML = Object.values(state.users).map(u => `
-        <div class="chat-item" onclick="openUser('${esc(u.username)}')">
-          <div class="avatar">${esc(u.avatar || '👤')}</div>
-          <div class="chat-meta">
-            <div class="chat-top"><strong>${esc(u.name || u.username)}</strong><span class="muted">${esc(u.activeNumber || 'TG')}</span></div>
-            <div class="chat-preview">@${esc(u.username)} · ${esc(u.bio || '')}</div>
+      document.getElementById('stickerBar').innerHTML = STICKERS.map(s => `<button class="sticker-btn" onclick="sendSticker('${s}')">${s}</button>`).join('');
+      document.getElementById('channelFeed').innerHTML = state.posts.map(p => {
+        const u = state.users[norm(p.author)] || { username: p.author, name: p.author };
+        const check = (u.verified || u.isFounder || norm(u.username) === 'kid_offical') ? '<span class="tg-check">✓</span>' : '';
+        return `<div class="post-card">
+          <div class="post-head">
+            <div><strong style="cursor:pointer" onclick="openUser('${esc(p.author)}')">${esc(u.name || p.author)} ${check}</strong> <span class="muted">@${esc(p.author)}</span></div>
+            <span class="muted">${esc(p.time)}</span>
           </div>
-          <div>${badges(u)}</div>
-        </div>
-      `).join('');
+          <div>${esc(p.text)} ${p.sticker ? `<span style="font-size:26px">${p.sticker}</span>` : ''}</div>
+          <div class="reactions">${Object.entries(p.reactions).map(([em, c]) => `<button class="react-btn" onclick="reactPost('${p.id}','${em}')">${em} ${c}</button>`).join('')}</div>
+          <div class="comments">
+            ${p.comments.map(c => `<div class="comment"><strong>@${esc(c.user)}:</strong> ${esc(c.text)}</div>`).join('')}
+            <div class="row">
+              <input id="c_${p.id}" placeholder="Комментарий..." style="flex:1;padding:6px 10px" />
+              <button onclick="addComment('${p.id}')">Ответить</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+    function reactPost(id, em) { const p = state.posts.find(x => x.id === id); if (!p) return; p.reactions[em] = (p.reactions[em] || 0) + 1; save(); renderChannel(); }
+    function addComment(id) {
+      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
+      const inp = document.getElementById('c_' + id); const t = inp.value.trim(); if (!t) return;
+      const p = state.posts.find(x => x.id === id); p.comments.push({ user: norm(state.me.username), text: t }); inp.value = ''; save(); renderChannel();
+    }
+    function sendSticker(s) {
+      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
+      state.posts.unshift({ id: 's_' + Date.now(), author: norm(state.me.username), text: 'Стикер', sticker: s, time: 'Сейчас', reactions: { '❤️': 1 }, comments: [] });
+      save(); renderChannel();
     }
 
-    function openUser(handle) {
-      const u = state.users[norm(handle)] || (norm(handle) === norm(state.me?.username) ? state.me : null);
-      if (!u) return;
-      document.getElementById('userModalBody').innerHTML = `
-        <div class="row"><div class="avatar">${esc(u.avatar || '👤')}</div><div><h3 style="margin:0">${esc(u.name || u.username)}</h3><div class="muted">@${esc(u.username)}</div></div></div>
-        <div>${badges(u)}</div>
-        <div class="muted">Номер: ${esc(u.activeNumber || 'не задан')}</div>
-        <div>${esc(u.bio || 'Описание не указано')}</div>
-        <strong>Подарки (${(u.inventory || []).length})</strong>
-        <div class="grid">${(u.inventory || []).map(i => `<div class="card"><div class="gift-stage ${i.model || 'snow'} ${i.pat || 'pat-snow'}">${giftSvg(i.kind, 48)}</div><div class="muted">${esc(i.title)} ${esc(i.serial || '')}</div></div>`).join('') || '<div class="muted">Пусто</div>'}</div>
-      `;
-      document.getElementById('userModal').classList.remove('hidden');
+    function renderAvatar(el, av, fallback) {
+      if (av && av.startsWith('data:image')) el.innerHTML = `<img src="${av}" alt="avatar" />`;
+      else el.textContent = av || fallback || '👤';
     }
 
     function renderProfile() {
-      const me = state.me || { username: 'guest', name: 'Гость', avatar: '👤', bio: '', inventory: [], ownedAnims: ['anim-float'], activeAnim: 'anim-float' };
-      document.getElementById('profileCardHeader').innerHTML = `<div class="avatar">${esc(me.avatar || '👤')}</div><div><strong>${esc(me.name)}</strong><div class="muted">@${esc(me.username)} · ${esc(me.activeNumber || 'Без номера')}</div><div>${badges(me)}</div></div>`;
-      document.getElementById('profileNameInput').value = me.name || '';
-      document.getElementById('profileAvatarInput').value = me.avatar || '';
-      document.getElementById('profileBioInput').value = me.bio || '';
-
-      const anims = [
-        { id: 'anim-float', title: 'Снежный полёт', price: 100 },
-        { id: 'anim-pulse', title: 'Пульс 2027', price: 250 },
-        { id: 'anim-tilt', title: 'Маятник', price: 400 }
-      ];
-      document.getElementById('animMarketGrid').innerHTML = anims.map(a => {
-        const owned = (me.ownedAnims || []).includes(a.id);
-        const active = me.activeAnim === a.id;
-        return `<div class="card"><div class="gift-stage snow ${a.id}">${giftSvg('star', 48)}</div><strong>${a.title}</strong><div class="muted">${a.price} ⭐</div>
-          <button class="${owned ? '' : 'primary'}" onclick="buyAnim('${a.id}',${a.price})">${active ? 'Активна' : owned ? 'Включить' : 'Купить'}</button></div>`;
-      }).join('');
-
-      document.getElementById('inventoryGrid').innerHTML = (me.inventory || []).map(i =>
-        `<div class="card"><div class="gift-stage ${i.model || 'snow'} ${i.pat || 'pat-snow'} ${me.activeAnim || 'anim-float'}">${giftSvg(i.kind, 56)}</div><strong>${esc(i.title)}</strong><div class="muted">${esc(i.serial || '')}</div></div>`
-      ).join('') || '<div class="muted">Пока нет подарков</div>';
-    }
-
-    async function buyAnim(id, price) {
-      if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      const owned = state.me.ownedAnims || ['anim-float'];
-      if (!owned.includes(id)) {
-        if ((state.me.stars || 0) < price) return alert('Не хватает звёзд');
-        state.me.stars -= price;
-        state.me.ownedAnims = [...owned, id];
-      }
-      state.me.activeAnim = id;
-      await syncCloud(); render();
+      const me = state.me || { username: 'guest', name: 'Гость', avatar: '👤', phone: '+7 999 000 00 00', stars: 0, grams: 0, inventory: [], paidDm: false };
+      renderAvatar(document.getElementById('myAvatarBox'), me.avatar, '👤');
+      const check = (me.verified || me.isFounder || norm(me.username) === 'kid_offical') ? ' <span class="tg-check">✓</span>' : '';
+      const prem = me.hasPremium ? ' <span class="prem-tag">PlusePremium</span>' : '';
+      document.getElementById('myTitleLine').innerHTML = `${esc(me.name)}${check}${prem}`;
+      document.getElementById('mySubLine').textContent = `${me.active888 ? me.active888 + ' · ' : ''}${me.phone || '+7 999 000 00 00'} · @${me.username}`;
+      document.getElementById('paidDmState').textContent = me.paidDm ? 'Вкл' : 'Выкл';
+      document.getElementById('editNameInput').value = me.name || '';
+      document.getElementById('editBioInput').value = me.bio || '';
+      document.getElementById('myInventoryGrid').innerHTML = (me.inventory || []).map(i =>
+        `<div class="card"><div class="gift-stage anim-float" style="background:linear-gradient(145deg,${i.tint || '#193454'},#0d1522)">${giftSvg(i.id, i.col, 60)}</div><strong>${esc(i.title)}</strong></div>`
+      ).join('') || '<div class="muted">Подарков пока нет</div>';
     }
 
     function renderCalls() {
-      document.getElementById('callsHistoryList').innerHTML = (state.calls || []).map(c =>
-        `<div class="chat-item"><div class="avatar">📞</div><div class="chat-meta"><strong>@${esc(c.who)}</strong><div class="chat-preview">${esc(c.type)} · ${esc(c.time)}</div></div></div>`
+      document.getElementById('callHistory').innerHTML = (state.calls || []).map(c =>
+        `<div class="menu-row"><span>📞 @${esc(c.who)} (${esc(c.type)})</span><span class="muted">${esc(c.time)}</span></div>`
       ).join('');
     }
 
-    function renderAdmin() {
-      document.getElementById('adminGiftSelect').innerHTML = CATALOG.slice(0, 12).map(g => `<option value="${g.id}">${esc(g.title)}</option>`).join('');
+    function openUser(handle) {
+      const h = norm(handle);
+      const u = state.users[h] || (norm(state.me?.username) === h ? state.me : null);
+      if (!u) return;
+      state.activeModalUser = h;
+      const check = (u.verified || u.isFounder || h === 'kid_offical') ? ' <span class="tg-check">✓</span>' : '';
+      document.getElementById('userModalBody').innerHTML = `
+        <div class="row">
+          <div class="avatar" id="modalAv"></div>
+          <div><h3 style="margin:0">${esc(u.name || h)}${check}</h3><div class="muted">@${esc(h)} · ${esc(u.phone || '+7 999 ...')}</div></div>
+        </div>
+        <div class="muted">${esc(u.bio || 'Без описания')}</div>
+        <div class="muted">${u.paidDm ? 'Платные сообщения в ЛС (бесплатно для PlusePremium)' : 'Сообщения открыты'}</div>
+      `;
+      renderAvatar(document.getElementById('modalAv'), u.avatar, '👤');
+      renderDmFeed();
+      document.getElementById('userModal').classList.remove('hidden');
     }
 
-    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.nav = b.dataset.nav; saveState(); render(); });
-    document.querySelectorAll('.shop-cat').forEach(b => b.onclick = () => { state.shopCat = b.dataset.cat; saveState(); render(); });
-    document.getElementById('segAllBtn').onclick = () => { state.chatSeg = 'all'; render(); };
-    document.getElementById('segChannelBtn').onclick = () => { state.chatSeg = 'channel'; render(); };
+    function renderDmFeed() {
+      const key = [norm(state.me?.username || 'guest'), state.activeModalUser].sort().join('_');
+      const list = state.dms[key] || [];
+      document.getElementById('dmFeed').innerHTML = list.map(m => `<div class="comment"><strong>@${esc(m.from)}:</strong> ${esc(m.text)}</div>`).join('') || '<div class="muted">Сообщений нет</div>';
+    }
 
-    document.getElementById('openAuthBtn').onclick = () => document.getElementById('authModal').classList.remove('hidden');
+    // События
+    document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { state.nav = b.dataset.nav; save(); render(); });
+    document.querySelectorAll('.shop-cat').forEach(b => b.onclick = () => { state.shopCat = b.dataset.cat; render(); });
+    document.getElementById('giftTintSelect').onchange = renderShop;
+
+    document.getElementById('openAuthBtn').onclick = () => { document.getElementById('authErr').textContent = ''; document.getElementById('authModal').classList.remove('hidden'); };
     document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.add('hidden');
-    document.getElementById('modeRegBtn').onclick = () => { authMode = 'reg'; document.getElementById('modeRegBtn').classList.add('active'); document.getElementById('modeAdminBtn').classList.remove('active'); document.getElementById('regFields').classList.remove('hidden'); document.getElementById('adminFields').classList.add('hidden'); };
-    document.getElementById('modeAdminBtn').onclick = () => { authMode = 'admin'; document.getElementById('modeAdminBtn').classList.add('active'); document.getElementById('modeRegBtn').classList.remove('active'); document.getElementById('adminFields').classList.remove('hidden'); document.getElementById('regFields').classList.add('hidden'); };
-
-    document.getElementById('loginBtn').onclick = async () => {
-      if (authMode === 'admin') {
-        if (document.getElementById('adminKeyInput').value.trim() !== ADMIN_CODE) return alert('Неверный ключ');
-        const prev = state.users.kid_offical || {};
-        state.me = { ...prev, username: 'kid_offical', name: 'Kid Official', avatar: prev.avatar || '👑', isFounder: true, verified: true, hasPremium: true, ownedAnims: ['anim-float','anim-pulse'], activeAnim: 'anim-pulse', inventory: prev.inventory || [] };
-        document.getElementById('authModal').classList.add('hidden');
-        await syncCloud(); render(); celebrate(giftSvg('crown', 92), 'Основатель вошёл', '@kid_offical ✔️');
-        return;
-      }
-      const u = norm(document.getElementById('authUsername').value) || 'user_' + Math.floor(100 + Math.random() * 899);
-      const name = document.getElementById('authName').value.trim() || u;
-      const avatar = document.getElementById('authAvatar').value.trim() || '❄️';
-      const isFounder = u === 'kid_offical';
-      state.me = { username: u, name, avatar, bio: '', stars: 150, grams: 0, hasPremium: isFounder, verified: isFounder, isFounder, activeNumber: '', ownedUsernames: [], ownedNumbers: [], ownedAnims: ['anim-float'], activeAnim: 'anim-float', inventory: [] };
-      document.getElementById('authModal').classList.add('hidden');
-      await syncCloud(); render(); celebrate(giftSvg('tree', 92), 'Добро пожаловать!', '@' + u + ' · стартовые 150 ⭐');
+    document.getElementById('tabMailAuth').onclick = () => {
+      document.getElementById('tabMailAuth').classList.add('primary'); document.getElementById('tabAdminAuth').classList.remove('primary');
+      document.getElementById('mailStep1').classList.remove('hidden'); document.getElementById('adminStep').classList.add('hidden');
+    };
+    document.getElementById('tabAdminAuth').onclick = () => {
+      document.getElementById('tabAdminAuth').classList.add('primary'); document.getElementById('tabMailAuth').classList.remove('primary');
+      document.getElementById('mailStep1').classList.add('hidden'); document.getElementById('mailStep2').classList.add('hidden'); document.getElementById('mailStep3').classList.add('hidden');
+      document.getElementById('adminStep').classList.remove('hidden');
     };
 
-    document.getElementById('giftModelSelect').onchange = renderShopGifts;
-    document.getElementById('giftPatternSelect').onchange = renderShopGifts;
-    document.getElementById('closeGiftModalBtn').onclick = () => document.getElementById('giftModal').classList.add('hidden');
-    document.getElementById('giftModalBuyBtn').onclick = () => pendingGiftId && buyGift(pendingGiftId);
-    document.getElementById('closeUserModalBtn').onclick = () => document.getElementById('userModal').classList.add('hidden');
-    document.getElementById('closeCelebBtn').onclick = () => document.getElementById('celebrationOverlay').classList.add('hidden');
-
-    document.getElementById('openDmBtn').onclick = () => {
-      const target = norm(document.getElementById('dmTargetInput').value); if (!target) return;
-      const tid = ['dm', norm(state.me?.username || 'guest'), target].sort().join('_');
-      if (!state.threads.includes(tid)) state.threads.unshift(tid);
-      state.activeThread = tid; renderChats();
+    document.getElementById('sendCodeBtn').onclick = () => {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return shakeAuth('Неверная почта — проверьте формат (например, user@mail.ru)');
+      state.pendingEmail = email;
+      state.pendingCode = String(Math.floor(100000 + Math.random() * 900000));
+      document.getElementById('authErr').textContent = '';
+      document.getElementById('codeHint').textContent = 'Код отправлен (тест): ' + state.pendingCode;
+      document.getElementById('mailStep1').classList.add('hidden');
+      document.getElementById('mailStep2').classList.remove('hidden');
     };
-    document.getElementById('sendBtn').onclick = async () => {
+
+    document.getElementById('verifyCodeBtn').onclick = () => {
+      const code = document.getElementById('authCode').value.trim();
+      if (code !== state.pendingCode) return shakeAuth('Неверный код подтверждения');
+      document.getElementById('authErr').textContent = '';
+      document.getElementById('mailStep2').classList.add('hidden');
+      document.getElementById('mailStep3').classList.remove('hidden');
+    };
+
+    document.getElementById('finishRegBtn').onclick = () => {
+      const nick = norm(document.getElementById('authNick').value) || 'user_' + Math.floor(100 + Math.random() * 899);
+      const name = document.getElementById('authDisplayName').value.trim() || nick;
+      const isFounder = nick === 'kid_offical';
+      state.me = {
+        username: nick, name, email: state.pendingEmail, avatar: '❄️', bio: '',
+        phone: randomRu7999(), stars: 150, grams: 0, hasPremium: isFounder,
+        verified: isFounder, isFounder, paidDm: false, inventory: [], ownedUsernames: []
+      };
+      state.users[nick] = { ...state.me };
+      save(); document.getElementById('authModal').classList.add('hidden'); render();
+    };
+
+    document.getElementById('loginAdminBtn').onclick = () => {
+      if (document.getElementById('adminKeyInput').value.trim() !== ADMIN_CODE) return shakeAuth('Неверный ключ основателя');
+      const base = state.users.kid_offical;
+      state.me = { ...base, isFounder: true, verified: true, hasPremium: true };
+      save(); document.getElementById('authModal').classList.add('hidden'); render();
+    };
+
+    document.getElementById('publishPostBtn').onclick = () => {
+      const inp = document.getElementById('channelInput'); const t = inp.value.trim(); if (!t) return;
+      state.posts.unshift({ id: 'p_' + Date.now(), author: norm(state.me.username), text: t, sticker: '', time: 'Сейчас', reactions: { '⭐': 1 }, comments: [] });
+      inp.value = ''; save(); renderChannel();
+    };
+
+    document.getElementById('avatarFileInput').onchange = e => {
+      const f = e.target.files?.[0]; if (!f || !state.me) return;
+      const r = new FileReader();
+      r.onload = () => { state.me.avatar = r.result; state.users[norm(state.me.username)] = { ...state.me }; save(); renderProfile(); };
+      r.readAsDataURL(f);
+    };
+
+    document.getElementById('buyPremiumBtn').onclick = () => {
       if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      const inp = document.getElementById('messageInput'); const text = inp.value.trim(); if (!text) return;
-      inp.value = '';
-      state.messages[state.activeThread] = state.messages[state.activeThread] || [];
-      state.messages[state.activeThread].push({ id: String(Date.now()), sender: norm(state.me.username), text, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
-      if (sb) await sb.from('messages').insert({ thread_id: state.activeThread, sender_username: norm(state.me.username), text });
-      await syncCloud(); renderChats();
+      if (state.me.stars < 1000) return alert('Нужно 1000 ⭐');
+      state.me.stars = state.me.stars - 1000 + 500; // бонус +500 звёзд просто так
+      state.me.hasPremium = true;
+      state.users[norm(state.me.username)] = { ...state.me };
+      save(); render();
     };
-    document.getElementById('publishChannelBtn').onclick = async () => {
-      const inp = document.getElementById('channelInput'); const text = inp.value.trim(); if (!text) return;
-      inp.value = '';
-      state.channelPosts.unshift({ id: String(Date.now()), sender: 'kid_offical', text, time: new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' }) });
-      await syncCloud(); renderChannel();
-    };
-    document.getElementById('saveProfileBtn').onclick = async () => {
+
+    document.getElementById('togglePaidDmRow').onclick = () => {
       if (!state.me) return;
-      state.me.name = document.getElementById('profileNameInput').value.trim() || state.me.username;
-      state.me.avatar = document.getElementById('profileAvatarInput').value.trim() || '👤';
-      state.me.bio = document.getElementById('profileBioInput').value.trim();
-      await syncCloud(); render();
+      state.me.paidDm = !state.me.paidDm;
+      state.users[norm(state.me.username)] = { ...state.me };
+      save(); renderProfile();
     };
-    document.getElementById('buyPremiumBtn').onclick = async () => {
+
+    document.getElementById('saveProfileBtn').onclick = () => {
+      if (!state.me) return;
+      state.me.name = document.getElementById('editNameInput').value.trim() || state.me.username;
+      state.me.bio = document.getElementById('editBioInput').value.trim();
+      state.users[norm(state.me.username)] = { ...state.me };
+      save(); renderProfile();
+    };
+
+    document.getElementById('closeUserModalBtn').onclick = () => document.getElementById('userModal').classList.add('hidden');
+    document.getElementById('sendDmBtn').onclick = () => {
       if (!state.me) return document.getElementById('authModal').classList.remove('hidden');
-      if ((state.me.stars || 0) < 1000) return alert('Нужно 1000 ⭐');
-      state.me.stars -= 1000; state.me.hasPremium = true;
-      await syncCloud(); render(); celebrate(giftSvg('star', 92), 'PlusePremium подключён', 'Новогодний бейдж активен');
-    };
-    document.getElementById('themeSelect').onchange = e => { state.theme = e.target.value; saveState(); render(); };
-    document.getElementById('wallSelect').onchange = e => { state.wall = e.target.value; saveState(); render(); };
-    document.getElementById('syncBtn').onclick = () => syncCloud();
-
-    function startCall(type) {
-      const who = norm(document.getElementById('callTargetInput').value) || 'kid_offical';
-      state.calls.unshift({ id: String(Date.now()), who, type, time: 'Сейчас' });
-      document.getElementById('activeCallBanner').textContent = `${type}-звонок с @${who} активен...`;
-      saveState(); renderCalls();
-    }
-    document.getElementById('startAudioCallBtn').onclick = () => startCall('Аудио');
-    document.getElementById('startVideoCallBtn').onclick = () => startCall('Видео');
-
-    function adminTarget() {
-      const h = norm(document.getElementById('adminTarget').value); if (!h) return null;
-      state.users[h] = state.users[h] || { username: h, name: h, avatar: '👤', bio: '', stars: 0, grams: 0, inventory: [] };
-      return state.users[h];
-    }
-    document.getElementById('grantCurrencyBtn').onclick = async () => {
-      const u = adminTarget(); if (!u) return;
-      const s = Number(document.getElementById('adminStars').value || 0);
-      const g = Number(document.getElementById('adminGrams').value || 0);
-      u.stars = (u.stars || 0) + s; u.grams = (u.grams || 0) + g;
-      if (state.me && u.username === norm(state.me.username)) { state.me.stars = u.stars; state.me.grams = u.grams; }
-      document.getElementById('adminLog').textContent = `Выдано @${u.username}: +${s} ⭐, +${g} 💎`;
-      await syncCloud(); render();
-    };
-    document.getElementById('grantGiftBtn').onclick = async () => {
-      const u = adminTarget(); const gift = CATALOG.find(x => x.id === document.getElementById('adminGiftSelect').value);
-      if (!u || !gift) return;
-      u.inventory = [...(u.inventory || []), { id: gift.id, title: gift.title, kind: gift.kind, model: 'gold', pat: 'pat-stars', serial: '#FOUNDER' }];
-      if (state.me && u.username === norm(state.me.username)) state.me.inventory = u.inventory;
-      await syncCloud(); render();
-    };
-    document.getElementById('toggleVerifyBtn').onclick = async () => { const u = adminTarget(); if (!u) return; u.verified = !u.verified; await syncCloud(); render(); };
-    document.getElementById('toggleBanBtn').onclick = async () => { const u = adminTarget(); if (!u) return; u.banned = !u.banned; await syncCloud(); };
-    document.getElementById('searchLogsBtn').onclick = async () => {
-      const h = norm(document.getElementById('logUserInput').value); if (!h) return;
-      const hits = [];
-      for (const [tid, list] of Object.entries(state.messages || {})) {
-        for (const m of list) if (norm(m.sender) === h) hits.push({ tid, ...m });
+      const target = state.users[state.activeModalUser];
+      const isFreeTarget = ['kid_offical', 'kid'].includes(state.activeModalUser);
+      if (target?.paidDm && !state.me.hasPremium && !isFreeTarget) {
+        return alert('У этого пользователя платные сообщения. Купите PlusePremium, чтобы писать без ограничений.');
       }
-      document.getElementById('userLogsList').innerHTML = hits.map(x => `<div class="msg"><div class="meta">@${esc(x.sender)} · ${esc(x.tid)} · ${esc(x.time)}</div><div>${esc(x.text)}</div></div>`).join('') || '<div class="muted">Ничего не найдено</div>';
+      const inp = document.getElementById('dmTextInput'); const t = inp.value.trim(); if (!t) return;
+      const key = [norm(state.me.username), state.activeModalUser].sort().join('_');
+      state.dms[key] = [...(state.dms[key] || []), { from: norm(state.me.username), text: t }];
+      inp.value = ''; save(); renderDmFeed();
     };
+
+    document.getElementById('admGrantBtn').onclick = () => {
+      const h = norm(document.getElementById('admUser').value); if (!h) return;
+      state.users[h] = state.users[h] || { username: h, name: h, avatar: '👤', phone: randomRu7999(), stars: 0, grams: 0, inventory: [] };
+      const s = Number(document.getElementById('admStars').value || 0);
+      const g = Number(document.getElementById('admGrams').value || 0);
+      state.users[h].stars += s; state.users[h].grams += g;
+      if (state.me && norm(state.me.username) === h) { state.me.stars = state.users[h].stars; state.me.grams = state.users[h].grams; }
+      document.getElementById('admLog').textContent = `Выдано @${h}: +${s} ⭐, +${g} 💎`;
+      save(); render();
+    };
+
+    function makeCall(type) {
+      const who = norm(document.getElementById('callUserInput').value) || 'kid_offical';
+      state.calls.unshift({ who, type, time: 'Сейчас' });
+      document.getElementById('callStatus').textContent = `${type}-звонок с @${who}`;
+      save(); renderCalls();
+    }
+    document.getElementById('callAudioBtn').onclick = () => makeCall('Аудио');
+    document.getElementById('callVideoBtn').onclick = () => makeCall('Видео');
 
     render();
     if (!state.me) document.getElementById('authModal').classList.remove('hidden');
